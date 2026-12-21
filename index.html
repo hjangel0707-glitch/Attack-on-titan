@@ -1,10 +1,92 @@
 <!doctype html>
-<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><meta name="theme-color" content="#101827"><title>FREEDOM — Open City Prototype v1.3</title><link rel="stylesheet" href="style.css"></head>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+  <meta name="theme-color" content="#101827">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <meta name="description" content="FREEDOM Open City - first-person ODM action prototype">
+  <title>FREEDOM — Open City v2.0</title>
+  <link rel="stylesheet" href="style.css">
+</head>
 <body>
-<canvas id="game"></canvas>
-<header id="hud"><div class="brand">FREEDOM <small>OPEN CITY · FIRST PERSON</small></div><div id="missionBox"><b id="missionTitle">도시 정찰</b><span id="missionText">정찰 지점 3곳을 방문하세요.</span><div class="progress"><i id="progressBar"></i></div></div><div id="stats">구역: 중앙 광장　|　와이어: 대기</div><div id="abilityHud"><span id="modeLabel">인간 모드</span><span id="bladeLabel">블레이드 100%</span><span id="gasLabel">가스 100%</span><span id="skillLabel">스킬 준비</span></div><div id="crosshair"><i></i><b></b></div><div id="status">WASD 이동 · 마우스로 시점 회전</div><button id="pauseTop">Ⅱ</button></header>
-<div id="mobileControls"><div id="stickBase"><div id="stickKnob"></div></div><div id="lookHelp">오른쪽 화면 드래그: 시점 회전</div><button id="jumpButton">점프/상승</button><button id="leftHook">왼쪽 와이어</button><button id="rightHook">오른쪽 와이어</button><button id="releaseHook">해제</button><button id="slashButton">베기</button><button id="transformButton">거인화</button><button id="skillButton">스킬</button></div>
-<div id="startScreen" class="screen"><div class="panel"><div class="eyebrow">OPEN CITY PROTOTYPE · V1.3</div><h1>FREEDOM</h1><p>거대한 성벽 도시를 탐험하는 1인칭 액션 어드벤처 프로토타입</p><ul><li>대규모 절차 생성 도시와 여러 구역</li><li>벽·건물 충돌, 점프와 중력</li><li>디테일을 강화한 입체기동 장비와 양쪽 와이어</li><li>블레이드 베기, 대시 스킬, 거인화 모드</li><li>정찰 미션, 진행도와 자동 저장</li><li>Windows / Android 입력 지원</li></ul><button id="startButton">게임 시작</button><small>PC: WASD · 마우스 · Space · 좌/우 클릭 와이어 · Space 누르기: 와이어 상승 · F 베기 · T 거인화 · Shift 대시<br>Android: 조이스틱 · 화면 드래그 · 액션 버튼</small></div></div>
-<div id="pauseScreen" class="screen hidden"><div class="panel"><div class="eyebrow">PAUSED</div><h2>일시정지</h2><p id="saveInfo">진행 상황은 이 기기에 자동 저장됩니다.</p><button id="resumeButton">계속하기</button><button class="secondary" id="restartMission">미션 초기화</button><button class="secondary" id="resetSave">저장 데이터 초기화</button></div></div>
-<div id="completeToast" class="toast hidden">정찰 완료! 도시 탐험을 계속하세요.</div>
-<script type="module" src="game.js"></script></body></html>
+  <canvas id="game" aria-label="3D game"></canvas>
+  <div id="loading" class="overlay"><div class="loading-card"><div class="brand-mark">FREEDOM</div><div class="loading-track"><i id="loadingBar"></i></div><p id="loadingText">도시를 준비하는 중...</p></div></div>
+  <header id="hud" class="hidden">
+    <div class="brand">FREEDOM <small>OPEN CITY · V2.0</small></div>
+    <section id="missionBox" class="glass"><div class="eyebrow">현재 임무</div><b id="missionTitle">도시 정찰</b><span id="missionText">정찰 지점을 확인하세요.</span><div class="progress"><i id="progressBar"></i></div></section>
+    <section id="statusPanel" class="glass"><span id="districtLabel">중앙 지구</span><span id="wireLabel">와이어 대기</span></section>
+    <section id="abilityHud" class="glass">
+      <div class="mode-line"><b id="modeLabel">인간 모드</b><span id="targetLabel">목표 없음</span></div>
+      <div class="meter-row"><span>체력</span><div class="meter"><i id="healthBar"></i></div><b id="healthText">100</b></div>
+      <div class="meter-row"><span>가스</span><div class="meter"><i id="gasBar"></i></div><b id="gasText">100</b></div>
+      <div class="meter-row"><span>블레이드</span><div class="meter"><i id="bladeBar"></i></div><b id="bladeText">100</b></div>
+      <div class="skill-line"><span id="skillLabel">스킬 준비</span><span id="cooldownLabel">Q 와이어 해제</span></div>
+    </section>
+    <canvas id="miniMap" width="160" height="160" aria-label="미니맵"></canvas>
+    <div id="crosshair"><i></i><b></b><em></em></div>
+    <div id="toast" class="toast hidden"></div>
+    <div id="status">WASD 이동 · 마우스로 시점 회전</div>
+    <button id="pauseTop" aria-label="일시정지">Ⅱ</button>
+  </header>
+
+  <div id="mobileControls" class="hidden">
+    <div id="stickBase"><div id="stickKnob"></div></div>
+    <div id="lookHelp">오른쪽 영역 드래그<br>시점 회전</div>
+    <div class="mobile-actions">
+      <button id="jumpButton" class="action jump">점프<br><small>상승</small></button>
+      <button id="leftHook" class="action hook">좌측<br>와이어</button>
+      <button id="rightHook" class="action hook">우측<br>와이어</button>
+      <button id="releaseHook" class="action release">해제</button>
+      <button id="slashButton" class="action slash">베기</button>
+      <button id="transformButton" class="action titan">거인화</button>
+      <button id="skillButton" class="action skill">스킬</button>
+    </div>
+  </div>
+
+  <main id="startScreen" class="screen">
+    <div class="panel start-panel">
+      <div class="eyebrow">OPEN CITY ACTION ADVENTURE · V2.0</div>
+      <h1>FREEDOM</h1>
+      <p class="lead">성벽 안의 거대한 도시를 탐험하고, 와이어를 연결해 지붕 사이를 누비세요.</p>
+      <div class="feature-grid">
+        <div><b>01 / 도시</b><span>구역별 건축물 · 골목 · 광장</span></div>
+        <div><b>02 / ODM</b><span>쌍와이어 · 릴 · 장력 · 공중 관성</span></div>
+        <div><b>03 / 액션</b><span>베기 · 스킬 · 거인 모드</span></div>
+        <div><b>04 / 임무</b><span>정찰 · 거인 제압 · 저장</span></div>
+      </div>
+      <button id="startButton" class="primary">게임 시작</button>
+      <button id="settingsButton" class="secondary">설정</button>
+      <p class="controls-copy"><b>Windows</b> WASD 이동 · 마우스 시점 · 좌/우 클릭 와이어 · Space 점프/릴 · F 베기 · T 거인화 · Shift 대시 · Q 해제<br><b>Android</b> 왼쪽 조이스틱 · 오른쪽 화면 드래그 · 액션 버튼</p>
+      <p class="fine-print">브라우저 프로토타입 · Three.js CDN을 사용하므로 인터넷 연결이 필요합니다.</p>
+    </div>
+  </main>
+
+  <main id="pauseScreen" class="screen hidden">
+    <div class="panel compact-panel">
+      <div class="eyebrow">PAUSED</div><h2>일시정지</h2>
+      <p id="saveInfo">진행 상황은 이 기기에 저장됩니다.</p>
+      <button id="resumeButton" class="primary">계속하기</button>
+      <button id="settingsPauseButton" class="secondary">설정</button>
+      <button id="resetSave" class="secondary">저장 데이터 초기화</button>
+      <button id="quitButton" class="secondary">메인 화면</button>
+    </div>
+  </main>
+
+  <main id="settingsScreen" class="screen hidden">
+    <div class="panel compact-panel">
+      <div class="eyebrow">OPTIONS</div><h2>설정</h2>
+      <label class="setting-row">마우스 감도 <output id="sensitivityValue">1.0×</output><input id="sensitivity" type="range" min="0.4" max="2.0" step="0.1" value="1"></label>
+      <label class="setting-row">시야각 <output id="fovValue">76°</output><input id="fov" type="range" min="60" max="100" step="1" value="76"></label>
+      <label class="setting-row">그래픽 품질 <select id="quality"><option value="high">높음</option><option value="medium" selected>보통</option><option value="low">낮음 (모바일 권장)</option></select></label>
+      <button id="settingsBack" class="primary">돌아가기</button>
+    </div>
+  </main>
+  <div id="completeToast" class="toast hidden">임무 완료! 도시 탐험을 계속하세요.</div>
+  <script>if("serviceWorker" in navigator && location.protocol === "https:"){window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));}</script>
+  <script type="module" src="game.js" onerror="document.getElementById('loadingText').textContent='게임 모듈을 불러오지 못했습니다. 인터넷 연결과 CDN 접근을 확인해 주세요.'"></script>
+</body>
+</html>
