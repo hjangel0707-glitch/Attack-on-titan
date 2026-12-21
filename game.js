@@ -1,4 +1,17 @@
-import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+// Load Three.js with a CDN fallback so a single CDN outage does not leave a blank screen.
+let THREE;
+try {
+  THREE = await import('https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js');
+} catch (primaryError) {
+  try {
+    THREE = await import('https://unpkg.com/three@0.160.0/build/three.module.js');
+  } catch (fallbackError) {
+    const message = document.querySelector('#loadingText');
+    if (message) message.textContent = '3D 엔진을 불러오지 못했습니다. 인터넷 연결 또는 CDN 접근을 확인하고 새로고침해 주세요.';
+    console.error('Three.js CDN load failed:', primaryError, fallbackError);
+    throw fallbackError;
+  }
+}
 
 // FREEDOM v2.0 — rebuilt browser prototype. Original procedural assets and non-graphic action.
 const $ = (s) => document.querySelector(s);

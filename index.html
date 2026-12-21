@@ -86,7 +86,28 @@
     </div>
   </main>
   <div id="completeToast" class="toast hidden">임무 완료! 도시 탐험을 계속하세요.</div>
-  <script>if("serviceWorker" in navigator && location.protocol === "https:"){window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));}</script>
-  <script type="module" src="game.js" onerror="document.getElementById('loadingText').textContent='게임 모듈을 불러오지 못했습니다. 인터넷 연결과 CDN 접근을 확인해 주세요.'"></script>
+  <script>
+    // Keep failures visible instead of silently leaving a navy loading screen.
+    window.addEventListener('error', (event) => {
+      const loading = document.getElementById('loading');
+      const text = document.getElementById('loadingText');
+      if (loading && text && !document.getElementById('startScreen')?.classList.contains('hidden')) {
+        loading.classList.remove('hidden');
+        text.textContent = '게임 실행 중 오류가 발생했습니다: ' + (event.message || '알 수 없는 오류') + ' (F12 콘솔 확인)';
+      }
+    });
+    window.addEventListener('unhandledrejection', (event) => {
+      const loading = document.getElementById('loading');
+      const text = document.getElementById('loadingText');
+      if (loading && text) {
+        loading.classList.remove('hidden');
+        text.textContent = '게임 모듈 오류: ' + String(event.reason?.message || event.reason || '알 수 없는 오류');
+      }
+    });
+    if ('serviceWorker' in navigator && location.protocol === 'https:') {
+      window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(err => console.warn('Service worker:', err)));
+    }
+  </script>
+  <script type="module" src="game.js" onerror="document.getElementById('loading').classList.remove('hidden');document.getElementById('loadingText').textContent='게임 모듈을 불러오지 못했습니다. GitHub Pages 파일 위치와 인터넷 연결을 확인해 주세요.'"></script>
 </body>
 </html>
