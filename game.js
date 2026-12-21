@@ -31,11 +31,39 @@ for(const [x,z] of [[-worldHalf+15,-worldHalf+15],[worldHalf-15,-worldHalf+15],[
 // Landmark plaza fountain.
 const fountain= new THREE.Mesh(new THREE.CylinderGeometry(5,5,1.2,20),mat(0xaaa99e));fountain.position.set(0,.6,0);scene.add(fountain);const water=new THREE.Mesh(new THREE.CylinderGeometry(3.7,3.7,.12,20),mat(0x5a9cae,.25,.2));water.position.set(0,1.25,0);scene.add(water);
 // Distant non-hostile giant silhouettes used as scouting targets.
-const titans=[];function makeTitan(x,z){const g=new THREE.Group();g.position.set(x,0,z);const skin=mat(0xb88c72),cloth=mat(0x665d54);const torso=new THREE.Mesh(new THREE.CapsuleGeometry(1.05,2.8,4,8),skin);torso.position.y=4.4;g.add(torso);for(const s of [-1,1]){const arm=new THREE.Mesh(new THREE.CapsuleGeometry(.42,2.5,3,7),skin);arm.position.set(s*1.45,4.1,0);arm.rotation.z=s*.18;g.add(arm);const leg=new THREE.Mesh(new THREE.CapsuleGeometry(.55,2.5,3,7),cloth);leg.position.set(s*.55,1.35,0);g.add(leg);}const head=new THREE.Mesh(new THREE.SphereGeometry(.78,12,10),skin);head.position.y=6.8;g.add(head);// Extra silhouette details: shoulders, facial features and articulated-looking joints.
- const shoulderMat=mat(0x9f735f), eyeMat=new THREE.MeshBasicMaterial({color:0xffc36b});
- for(const side of [-1,1]){const shoulder=new THREE.Mesh(new THREE.SphereGeometry(.72,10,8),shoulderMat);shoulder.position.set(side*1.18,5.35,0);g.add(shoulder);const eye=new THREE.Mesh(new THREE.SphereGeometry(.09,8,6),eyeMat);eye.position.set(side*.28,6.92,-.68);g.add(eye);}
- const belt=new THREE.Mesh(new THREE.TorusGeometry(.82,.12,6,12),mat(0x51463e));belt.position.y=3.25;belt.rotation.x=Math.PI/2;g.add(belt);
- scene.add(g);titans.push({group:g,scouted:false,phase:Math.random()*6,hp:100,maxHp:100,stun:0,baseX:x,baseZ:z});}
+const titans=[];
+function makeTitan(x,z){
+ const g=new THREE.Group();g.position.set(x,0,z);
+ const skin=mat(0xb9856e,.88),skinLight=mat(0xc9977f,.9),skinShadow=mat(0x8f6255,.92),loin=mat(0x62564f,.95),eyeMat=new THREE.MeshBasicMaterial({color:0xffc36b});
+ const torso=new THREE.Mesh(new THREE.CapsuleGeometry(1.02,2.45,6,12),skin);torso.position.y=4.35;torso.scale.set(1.05,1.12,.72);torso.castShadow=true;g.add(torso);
+ const pelvis=new THREE.Mesh(new THREE.SphereGeometry(1,12,10),skinShadow);pelvis.position.set(0,2.75,0);pelvis.scale.set(1.05,.68,.72);g.add(pelvis);
+ const neck=new THREE.Mesh(new THREE.CylinderGeometry(.34,.48,.65,10),skin);neck.position.y=6.05;g.add(neck);
+ const headRig=new THREE.Group();headRig.position.set(0,6.65,0);g.add(headRig);
+ const head=new THREE.Mesh(new THREE.SphereGeometry(.72,16,14),skinLight);head.scale.set(.82,1.08,.82);headRig.add(head);
+ const jaw=new THREE.Mesh(new THREE.SphereGeometry(.48,12,10),skin);jaw.position.set(0,-.34,-.12);jaw.scale.set(1,.55,.85);headRig.add(jaw);
+ const nose=new THREE.Mesh(new THREE.ConeGeometry(.13,.34,8),skinShadow);nose.position.set(0,-.02,-.68);nose.rotation.x=-Math.PI/2;headRig.add(nose);
+ const mouth=new THREE.Mesh(new THREE.BoxGeometry(.34,.045,.035),new THREE.MeshBasicMaterial({color:0x593d39}));mouth.position.set(0,-.43,-.51);headRig.add(mouth);
+ for(const side of [-1,1]){const eye=new THREE.Mesh(new THREE.SphereGeometry(.075,10,8),eyeMat);eye.position.set(side*.25,.1,-.63);headRig.add(eye);const brow=new THREE.Mesh(new THREE.BoxGeometry(.22,.075,.08),skinShadow);brow.position.set(side*.25,.22,-.62);brow.rotation.z=-side*.12;headRig.add(brow);}
+ const armRigs=[],legRigs=[];
+ for(const side of [-1,1]){
+  const shoulder=new THREE.Group();shoulder.position.set(side*1.12,5.45,0);g.add(shoulder);armRigs.push({rig:shoulder,side});
+  const upper=new THREE.Mesh(new THREE.CapsuleGeometry(.38,1.05,5,10),skin);upper.position.y=-.72;upper.rotation.z=-side*.10;shoulder.add(upper);
+  const elbow=new THREE.Group();elbow.position.set(0,-1.42,0);shoulder.add(elbow);
+  const lower=new THREE.Mesh(new THREE.CapsuleGeometry(.31,.95,5,10),skinLight);lower.position.y=-.58;elbow.add(lower);
+  const palm=new THREE.Mesh(new THREE.SphereGeometry(.28,10,8),skin);palm.position.set(0,-1.18,-.03);palm.scale.set(.8,1.15,.55);elbow.add(palm);
+  for(let f=0;f<4;f++){const finger=new THREE.Mesh(new THREE.CapsuleGeometry(.065,.28,3,6),skin);finger.position.set((f-1.5)*.12,-1.43,-.12);elbow.add(finger);}
+  shoulder.userData.elbow=elbow;
+  const hip=new THREE.Group();hip.position.set(side*.52,2.65,0);g.add(hip);legRigs.push({rig:hip,side});
+  const thigh=new THREE.Mesh(new THREE.CapsuleGeometry(.43,1.15,5,10),skinShadow);thigh.position.y=-.78;hip.add(thigh);
+  const knee=new THREE.Group();knee.position.y=-1.48;hip.add(knee);
+  const shin=new THREE.Mesh(new THREE.CapsuleGeometry(.31,1.05,5,10),skin);shin.position.y=-.68;knee.add(shin);
+  const foot=new THREE.Mesh(new THREE.BoxGeometry(.55,.3,.88),skinShadow);foot.position.set(0,-1.35,-.22);knee.add(foot);
+  hip.userData.knee=knee;
+ }
+ const belt=new THREE.Mesh(new THREE.TorusGeometry(.82,.12,8,18),loin);belt.position.y=3.15;belt.rotation.x=Math.PI/2;g.add(belt);
+ const chestMark=new THREE.Mesh(new THREE.BoxGeometry(.28,.48,.055),skinShadow);chestMark.position.set(0,4.45,-.76);g.add(chestMark);
+ scene.add(g);titans.push({group:g,headRig,torso,armRigs,legRigs,scouted:false,phase:Math.random()*6,hp:100,maxHp:100,stun:0,baseX:x,baseZ:z,walk:0,dead:false});
+}
 [[-85,-105],[102,-88],[-130,80],[145,120],[25,-190],[-205,20],[200,-170],[65,190]].forEach(p=>makeTitan(...p));
 // First-person equipment: detailed twin ODM housings, reels, blades and visible forearms.
 const gearGroup=new THREE.Group();camera.add(gearGroup);
@@ -47,12 +75,19 @@ for(const side of [-1,1]){
  const grip=new THREE.Mesh(new THREE.BoxGeometry(.12,.34,.14),leather);grip.position.set(side*.34,-.63,-.48);grip.rotation.z=side*.18;gearGroup.add(grip);
  const blade=new THREE.Mesh(new THREE.BoxGeometry(.055,.045,.72),steel);blade.position.set(side*.35,-.59,-.94);blade.rotation.x=-.12;gearGroup.add(blade);
 }
-const armMat=mat(0xb98e75), sleeveMat=mat(0x354b43);
-const armsGroup=new THREE.Group();camera.add(armsGroup);
-for(const side of [-1,1]){const sleeve=new THREE.Mesh(new THREE.CapsuleGeometry(.13,.48,3,7),sleeveMat);sleeve.position.set(side*.39,-.52,-.52);sleeve.rotation.z=side*.55;armsGroup.add(sleeve);const hand=new THREE.Mesh(new THREE.SphereGeometry(.14,10,8),armMat);hand.position.set(side*.49,-.31,-.76);armsGroup.add(hand);}
+const armMat=mat(0xb98e75), sleeveMat=mat(0x354b43), gloveMat=mat(0x302b28), cuffMat=mat(0x9b7848);
+const armsGroup=new THREE.Group();camera.add(armsGroup);const humanArmRigs=[];
+for(const side of [-1,1]){
+ const rig=new THREE.Group();rig.position.set(side*.37,-.46,-.43);armsGroup.add(rig);humanArmRigs.push({rig,side});
+ const upper=new THREE.Mesh(new THREE.CapsuleGeometry(.115,.38,4,8),sleeveMat);upper.position.set(side*.045,-.20,0);upper.rotation.z=side*.32;rig.add(upper);
+ const cuff=new THREE.Mesh(new THREE.CylinderGeometry(.12,.12,.09,10),cuffMat);cuff.position.set(side*.09,-.40,-.02);cuff.rotation.z=side*.3;rig.add(cuff);
+ const forearm=new THREE.Mesh(new THREE.CapsuleGeometry(.105,.34,4,8),armMat);forearm.position.set(side*.13,-.57,-.11);forearm.rotation.z=side*.22;rig.add(forearm);
+ const palm=new THREE.Mesh(new THREE.BoxGeometry(.17,.19,.12),gloveMat);palm.position.set(side*.17,-.79,-.19);rig.add(palm);
+ for(let f=0;f<4;f++){const finger=new THREE.Mesh(new THREE.CapsuleGeometry(.025,.09,2,5),armMat);finger.position.set(side*.17+(f-1.5)*.04,-.91,-.24);rig.add(finger);}
+}
 // Titan-form hands and transformation state. Effects are stylized and non-graphic.
-const titanHands=new THREE.Group();camera.add(titanHands);const titanSkin=mat(0x9c6657), titanGlow=new THREE.MeshBasicMaterial({color:0xff9d58});
-for(const side of [-1,1]){const fist=new THREE.Mesh(new THREE.SphereGeometry(.32,12,10),titanSkin);fist.position.set(side*.72,-.55,-.9);titanHands.add(fist);const forearm=new THREE.Mesh(new THREE.CapsuleGeometry(.22,.72,4,8),titanSkin);forearm.position.set(side*.63,-.88,-.55);forearm.rotation.z=side*.35;titanHands.add(forearm);}
+const titanHands=new THREE.Group();camera.add(titanHands);const titanSkin=mat(0x9c6657), titanKnuckle=mat(0xb47b68),titanArmRigs=[];
+for(const side of [-1,1]){const rig=new THREE.Group();rig.position.set(side*.58,-.36,-.48);titanHands.add(rig);titanArmRigs.push({rig,side});const forearm=new THREE.Mesh(new THREE.CapsuleGeometry(.22,.72,5,10),titanSkin);forearm.position.y=-.43;rig.add(forearm);const cuff=new THREE.Mesh(new THREE.SphereGeometry(.28,10,8),titanSkin);cuff.position.y=-.82;rig.add(cuff);const fist=new THREE.Mesh(new THREE.BoxGeometry(.42,.38,.32),titanKnuckle);fist.position.set(0,-1.04,-.12);rig.add(fist);for(let f=0;f<4;f++){const knuckle=new THREE.Mesh(new THREE.SphereGeometry(.085,8,6),titanSkin);knuckle.position.set((f-1.5)*.105,-.89,-.28);rig.add(knuckle);}}
 titanHands.visible=false;
 let titanForm=false,bladeEnergy=100,gasEnergy=100,skillCooldown=0,slashCooldown=0,dashTime=0,formTime=0,transformBlend=0,hudTick=0;let slashFlash=0;
 const slashFx=new THREE.Group();camera.add(slashFx);const slashArc=new THREE.Mesh(new THREE.TorusGeometry(1.05,.035,6,32,Math.PI*1.25),new THREE.MeshBasicMaterial({color:0xd8f3ff,transparent:true,opacity:.95}));slashArc.position.set(0,-.12,-2.0);slashArc.rotation.z=-.55;slashFx.add(slashArc);slashFx.visible=false;
@@ -85,7 +120,18 @@ function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDel
   let pull=new THREE.Vector3();for(const h of hooks)if(h&&!titanForm){const pos=new THREE.Vector3(player.position.x,player.position.y,player.position.z),delta=h.point.clone().sub(pos),dist=delta.length();if(dist>3)pull.add(delta.normalize().multiplyScalar(Math.min(24,dist*.22)));if(dist>125)releaseAll();}if(hooks.some(Boolean)){swingVelocity.addScaledVector(pull,dt);swingVelocity.multiplyScalar(.992);dx+=swingVelocity.x*dt;dz+=swingVelocity.z*dt;}else swingVelocity.multiplyScalar(.94);
   move(dx,dz);velocity.y-=19*dt;let nextY=player.position.y+velocity.y*dt;if(nextY<=EYE){nextY=EYE;velocity.y=0;grounded=true;}else grounded=false;player.position.y=nextY;
   for(const c of checkpoints)if(!c.done&&player.position.distanceTo(new THREE.Vector3(c.mesh.position.x,player.position.y,c.mesh.position.z))<7){c.done=true;try{localStorage.setItem(saveKey,String(checkpoints.filter(q=>q.done).length))}catch{}if(checkpoints.every(q=>q.done)){$('#completeToast').classList.remove('hidden');setTimeout(()=>$('#completeToast').classList.add('hidden'),2800);}updateHUD();}
-  titans.forEach(t=>{t.group.rotation.y=Math.sin(clock.elapsedTime*.5+t.phase)*.12;if(t.hp>0){const dist=t.group.position.distanceTo(player.position);if(dist<42){const toward=player.position.clone().sub(t.group.position);toward.y=0;if(toward.length()>8){toward.normalize();t.group.position.addScaledVector(toward,dt*(t.stun>0?0:1.15));}}}if(t.stun>0)t.stun-=dt;});
-  if(skillCooldown>0)skillCooldown=Math.max(0,skillCooldown-dt);if(slashCooldown>0)slashCooldown=Math.max(0,slashCooldown-dt);if(dashTime>0)dashTime=Math.max(0,dashTime-dt);if(slashFlash>0){slashFlash-=dt;if(slashFlash<=0)slashFx.visible=false;}if(!hooks.some(Boolean)&&gasEnergy<100)gasEnergy=Math.min(100,gasEnergy+dt*2.4);if(!titanForm&&bladeEnergy<100&&slashCooldown<=0)bladeEnergy=Math.min(100,bladeEnergy+dt*.9);camera.position.y=titanForm?2.25:0;hudTick+=dt;if(hudTick>.18){refreshAbilityHud();hudTick=0;}checkpoints.forEach(c=>{c.mesh.rotation.z+=dt*.5;c.mesh.position.y=2.5+Math.sin(clock.elapsedTime*2+c.index)*.25;});updateLines();$('#status').textContent=`${player.position.x.toFixed(0)}, ${player.position.z.toFixed(0)} · ${locked?'마우스 시점 활성':'화면 클릭 후 마우스 시점'} · Q 와이어 해제`;
+  titans.forEach(t=>{
+   const toPlayer=player.position.clone().sub(t.group.position);toPlayer.y=0;const dist=toPlayer.length();
+   if(t.hp>0&&!t.dead&&dist<48&&t.stun<=0&&dist>7){const dir=toPlayer.normalize();t.group.position.addScaledVector(dir,dt*1.35);t.group.rotation.y=Math.atan2(dir.x,dir.z)+Math.PI;t.walk+=dt*2.8;}
+   else {t.walk+=dt*.45;t.group.rotation.y+=(Math.sin(clock.elapsedTime*.35+t.phase)*.08-t.group.rotation.y)*Math.min(1,dt*1.5);}
+   const stride=Math.sin(t.walk)*.48*(t.hp>0?1:.12),counter=Math.sin(t.walk+Math.PI)*.48;
+   t.legRigs.forEach(({rig,side})=>{rig.rotation.x=stride*side;rig.userData.knee.rotation.x=Math.max(0,-stride*side)*.72;});
+   t.armRigs.forEach(({rig,side})=>{rig.rotation.x=counter*side*.62+(t.stun>0?-.45:0);rig.rotation.z=side*(.08+Math.max(0,Math.sin(t.walk+side))*.08);rig.userData.elbow.rotation.x=-.18+Math.max(0,stride*side)*.35;});
+   t.torso.rotation.z=Math.sin(t.walk*2)*.025;t.headRig.rotation.x=Math.sin(clock.elapsedTime*1.1+t.phase)*.035;
+   if(t.stun>0){t.stun-=dt;t.group.rotation.z=Math.sin(clock.elapsedTime*18)*.025;}else t.group.rotation.z+=(0-t.group.rotation.z)*Math.min(1,dt*5);
+   if(t.hp<=0&&!t.dead){t.dead=true;t.group.userData.fall=0;}
+   if(t.dead){t.group.userData.fall=Math.min(1,(t.group.userData.fall||0)+dt*.7);t.group.rotation.x=-t.group.userData.fall*.95;t.group.position.y=-t.group.userData.fall*.55;}
+  });
+  if(skillCooldown>0)skillCooldown=Math.max(0,skillCooldown-dt);if(slashCooldown>0)slashCooldown=Math.max(0,slashCooldown-dt);if(dashTime>0)dashTime=Math.max(0,dashTime-dt);if(slashFlash>0){slashFlash-=dt;if(slashFlash<=0)slashFx.visible=false;}if(!hooks.some(Boolean)&&gasEnergy<100)gasEnergy=Math.min(100,gasEnergy+dt*2.4);if(!titanForm&&bladeEnergy<100&&slashCooldown<=0)bladeEnergy=Math.min(100,bladeEnergy+dt*.9);const moving=input.lengthSq()>.02,stepPhase=clock.elapsedTime*10;armsGroup.position.y=-.015+(moving?Math.sin(stepPhase)*.018:Math.sin(clock.elapsedTime*1.5)*.006);armsGroup.rotation.x=moving?Math.sin(stepPhase)*.025:0;humanArmRigs.forEach(({rig,side})=>{rig.rotation.x=moving?Math.sin(stepPhase+side*Math.PI)*.09:Math.sin(clock.elapsedTime*1.3+side)*.012;rig.rotation.z=side*.025;});titanArmRigs.forEach(({rig,side})=>{rig.rotation.x=Math.sin(clock.elapsedTime*2.2+side)*.035;rig.rotation.z=side*.04;});camera.position.y=titanForm?2.25:0;hudTick+=dt;if(hudTick>.18){refreshAbilityHud();hudTick=0;}checkpoints.forEach(c=>{c.mesh.rotation.z+=dt*.5;c.mesh.position.y=2.5+Math.sin(clock.elapsedTime*2+c.index)*.25;});updateLines();$('#status').textContent=`${player.position.x.toFixed(0)}, ${player.position.z.toFixed(0)} · ${locked?'마우스 시점 활성':'화면 클릭 후 마우스 시점'} · Q 와이어 해제`;
  }renderer.render(scene,camera);}
 updateHUD();refreshAbilityHud();animate();window.addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));});
