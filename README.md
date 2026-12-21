@@ -1,18 +1,35 @@
-# Freedom — 3D ODM HTML Prototype
+# FREEDOM — First Person Prototype v0.2
 
-## 실행
-인터넷 연결이 필요합니다(Three.js를 CDN에서 불러옵니다). VS Code에서 폴더를 열고 Live Server로 `index.html`을 실행하세요. 또는 폴더에서 `python -m http.server 8000`을 실행한 뒤 `http://localhost:8000`에 접속하세요.
+A browser-playable first-person 3D blockout for the planned Windows + Android game.
 
-## 조작
-- WASD / 방향키: 이동
-- 마우스 드래그: 카메라 회전
-- 마우스 왼쪽 클릭 또는 모바일 와이어 버튼: 가까운 지붕 앵커에 연결/해제
-- Space 또는 모바일 점프: 점프 / 와이어 해제
-- J 또는 모바일 태그: 목표 거인 근처에서 정찰 태그
+## Run locally
 
-## 구현 단계
-1. 3D 도시 맵, 3인칭 캐릭터, 카메라 추적
-2. 건물 지붕 앵커 와이어 연결, 간단한 줄 물리와 케이블 표시
-3. 목표 거인 접근 및 3회 정찰 태그 미션
+Because this project uses JavaScript ES modules, serve it over HTTP (do not open `index.html` as a `file://` URL).
 
-학습용 독립 프로토타입이며 원작 게임 에셋을 포함하지 않습니다. 브라우저에서 동작 확인 후 Godot으로 옮길 때 게임 규칙과 구조를 참고할 수 있습니다. HTML 코드를 Godot 코드로 자동 변환하는 것은 아닙니다.
+- VS Code: install Live Server, right-click `index.html`, choose **Open with Live Server**.
+- Or run `python -m http.server 8000` in this folder and visit `http://localhost:8000`.
+
+Three.js is loaded from jsDelivr, so an internet connection is required.
+
+## Controls
+
+### Windows / desktop
+- `W A S D` or arrow keys: move
+- Mouse: look around (click the game to capture the pointer)
+- `Space`: jump
+- `Esc`: release mouse pointer
+
+### Android / touch
+- Left virtual stick: move
+- Drag the right side of the screen: look around
+- Jump button: jump
+
+## Current scope
+
+- First-person camera only
+- Mouse-look and touch-look
+- Basic gravity and jumping
+- Axis-separated player-vs-building collision, including sliding along walls
+- Responsive controls for desktop and mobile browsers
+
+This is a web prototype, not yet a native Android/Windows app. The next stage can port the tested movement and collision rules into Godot, then export native builds for both platforms. It has not been tested on every browser/device. Three.js is an external CDN dependency.
