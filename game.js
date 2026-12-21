@@ -1,17 +1,30 @@
-// Load Three.js with a CDN fallback so a single CDN outage does not leave a blank screen.
-let THREE;
-try {
-  THREE = await import('https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js');
-} catch (primaryError) {
-  try {
-    THREE = await import('https://unpkg.com/three@0.160.0/build/three.module.js');
-  } catch (fallbackError) {
-    const message = document.querySelector('#loadingText');
-    if (message) message.textContent = '3D 엔진을 불러오지 못했습니다. 인터넷 연결 또는 CDN 접근을 확인하고 새로고침해 주세요.';
-    console.error('Three.js CDN load failed:', primaryError, fallbackError);
-    throw fallbackError;
+// FREEDOM v2.0.1 — robust Three.js loader with CDN fallback and visible errors.
+// GitHub Pages can serve this file from a subpath; all local assets use relative URLs.
+async function loadThree() {
+  const sources = [
+    'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js',
+    'https://unpkg.com/three@0.160.0/build/three.module.js',
+    'https://esm.sh/three@0.160.0'
+  ];
+  const status = document.querySelector('#loadingText');
+  let lastError;
+  for (let i = 0; i < sources.length; i++) {
+    if (status) status.textContent = `3D 엔진을 불러오는 중... (${i + 1}/${sources.length})`;
+    try {
+      const timeout = new Promise((_, reject) => setTimeout(() => reject(new Error('CDN timeout')), 10000));
+      const mod = await Promise.race([import(sources[i]), timeout]);
+      if (mod && mod.WebGLRenderer && mod.Scene) return mod;
+      throw new Error('Three.js 모듈 형식이 올바르지 않습니다.');
+    } catch (err) {
+      lastError = err;
+      console.warn(`[FREEDOM] Three.js source failed: ${sources[i]}`, err);
+    }
   }
+  throw new Error(`3D 엔진 다운로드에 실패했습니다. 인터넷 연결 또는 CDN 접근을 확인한 뒤 새로고침해 주세요. (${lastError?.message || 'unknown error'})`);
 }
+
+async function bootFreedom() {
+const THREE = await loadThree();
 
 // FREEDOM v2.0 — rebuilt browser prototype. Original procedural assets and non-graphic action.
 const $ = (s) => document.querySelector(s);
@@ -417,3 +430,14 @@ $('#quality').value=quality;applyQuality(quality);updateMissionHUD();refreshHUD(
 $('#loadingBar').style.width='100%';$('#loadingText').textContent='도시 준비 완료';
 setTimeout(()=>{$('#loading').classList.add('hidden');$('#startScreen').classList.remove('hidden');},260);
 animate();
+}
+
+bootFreedom().catch((err) => {
+  console.error('[FREEDOM] Startup failed:', err);
+  const loading = document.querySelector('#loading');
+  const text = document.querySelector('#loadingText');
+  const bar = document.querySelector('#loadingBar');
+  if (bar) bar.style.width = '100%';
+  if (text) text.textContent = `게임을 시작하지 못했습니다: ${err?.message || err}. 페이지를 새로고침하고 인터넷 연결을 확인해 주세요.`;
+  if (loading) loading.classList.remove('hidden');
+});

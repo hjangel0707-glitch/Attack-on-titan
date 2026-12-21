@@ -9,14 +9,14 @@
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icon.svg" type="image/svg+xml">
   <meta name="description" content="FREEDOM Open City - first-person ODM action prototype">
-  <title>FREEDOM — Open City v2.0</title>
+  <title>FREEDOM — Open City v2.0.1</title>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
   <canvas id="game" aria-label="3D game"></canvas>
   <div id="loading" class="overlay"><div class="loading-card"><div class="brand-mark">FREEDOM</div><div class="loading-track"><i id="loadingBar"></i></div><p id="loadingText">도시를 준비하는 중...</p></div></div>
   <header id="hud" class="hidden">
-    <div class="brand">FREEDOM <small>OPEN CITY · V2.0</small></div>
+    <div class="brand">FREEDOM <small>OPEN CITY · V2.0.1</small></div>
     <section id="missionBox" class="glass"><div class="eyebrow">현재 임무</div><b id="missionTitle">도시 정찰</b><span id="missionText">정찰 지점을 확인하세요.</span><div class="progress"><i id="progressBar"></i></div></section>
     <section id="statusPanel" class="glass"><span id="districtLabel">중앙 지구</span><span id="wireLabel">와이어 대기</span></section>
     <section id="abilityHud" class="glass">
@@ -49,7 +49,7 @@
 
   <main id="startScreen" class="screen">
     <div class="panel start-panel">
-      <div class="eyebrow">OPEN CITY ACTION ADVENTURE · V2.0</div>
+      <div class="eyebrow">OPEN CITY ACTION ADVENTURE · V2.0.1</div>
       <h1>FREEDOM</h1>
       <p class="lead">성벽 안의 거대한 도시를 탐험하고, 와이어를 연결해 지붕 사이를 누비세요.</p>
       <div class="feature-grid">
@@ -86,28 +86,7 @@
     </div>
   </main>
   <div id="completeToast" class="toast hidden">임무 완료! 도시 탐험을 계속하세요.</div>
-  <script>
-    // Keep failures visible instead of silently leaving a navy loading screen.
-    window.addEventListener('error', (event) => {
-      const loading = document.getElementById('loading');
-      const text = document.getElementById('loadingText');
-      if (loading && text && !document.getElementById('startScreen')?.classList.contains('hidden')) {
-        loading.classList.remove('hidden');
-        text.textContent = '게임 실행 중 오류가 발생했습니다: ' + (event.message || '알 수 없는 오류') + ' (F12 콘솔 확인)';
-      }
-    });
-    window.addEventListener('unhandledrejection', (event) => {
-      const loading = document.getElementById('loading');
-      const text = document.getElementById('loadingText');
-      if (loading && text) {
-        loading.classList.remove('hidden');
-        text.textContent = '게임 모듈 오류: ' + String(event.reason?.message || event.reason || '알 수 없는 오류');
-      }
-    });
-    if ('serviceWorker' in navigator && location.protocol === 'https:') {
-      window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(err => console.warn('Service worker:', err)));
-    }
-  </script>
-  <script type="module" src="game.js" onerror="document.getElementById('loading').classList.remove('hidden');document.getElementById('loadingText').textContent='게임 모듈을 불러오지 못했습니다. GitHub Pages 파일 위치와 인터넷 연결을 확인해 주세요.'"></script>
+  <script>if("serviceWorker" in navigator && location.protocol === "https:"){window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));}</script>
+  <script type="module" src="game.js"></script>
 </body>
 </html>
