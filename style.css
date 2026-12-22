@@ -2,12 +2,11 @@
 @media(pointer:coarse),(max-width:760px){.brand{font-size:15px;top:12px;left:13px}.brand small{display:none}#missionBox{top:43px;left:10px;width:min(230px,54vw);padding:8px}#missionText{font-size:9px}#statusPanel{top:13px;right:60px;padding:7px;font-size:8px;gap:7px}#abilityHud{top:95px;right:10px;width:150px;padding:7px;gap:4px}.meter-row{grid-template-columns:44px 1fr 21px;font-size:8px}.mode-line,.skill-line{font-size:8px}#miniMap{top:190px;right:10px;width:104px;height:104px}#pauseTop{top:12px;right:12px;width:34px;height:32px}#status{display:none}.start-panel{padding:22px 16px}.feature-grid{gap:6px}.feature-grid div{padding:8px}.feature-grid span{font-size:9px}.controls-copy{font-size:9px}.panel h1{font-size:38px}}
 @media(max-width:390px){#miniMap{display:none}.mobile-actions{transform:scale(.88);transform-origin:bottom right;right:8px;bottom:12px}#stickBase{transform:scale(.9);transform-origin:bottom left;left:10px;bottom:14px}}
 
-/* v2.2 mobile ODM layouts */
+/* v2.1 mobile ODM layouts */
 .setting-hint{margin:-7px 0 14px;color:#9fb0c3;font-size:10px;line-height:1.55;text-align:left}.mobile-actions{width:220px;height:220px}.hook-left{position:fixed;left:max(150px,18vw);bottom:max(24px,env(safe-area-inset-bottom));right:auto;background:#0f766edc}.hook-right{right:0;bottom:4px;background:#1d4ed8d9}.both-hook{right:0;bottom:4px;width:68px;height:68px;background:#0f766edc;border:2px solid #a7f3d0}.hook-left,.hook-right{border:2px solid #ffffffb8}.action{user-select:none;-webkit-user-select:none}#mobileControls .action:active{filter:brightness(1.35);transform:scale(.94)}
 @media(max-width:760px){.mobile-actions{right:12px;bottom:max(16px,env(safe-area-inset-bottom));}.hook-left{left:max(145px,18vw);bottom:max(22px,env(safe-area-inset-bottom))}.hook-right{right:0;bottom:8px}.both-hook{right:0;bottom:8px}}
 @media(max-width:390px){.mobile-actions{transform:scale(.82);transform-origin:bottom right;right:6px;bottom:10px}.hook-left{left:138px;bottom:18px}}
 
-/* v3.0 progression, NPC interaction and compact mobile controls */
-.progression-label{font-size:9px;color:#f2d28b;letter-spacing:.1px;border-top:1px solid #ffffff18;padding-top:5px}.talk{right:148px;bottom:76px;background:#8b5e34e8}.stat-upgrades{display:grid;grid-template-columns:1fr 1fr 1fr;gap:7px;text-align:left;margin:12px 0;padding:10px;border:1px solid #ffffff1c;border-radius:10px;background:#ffffff08}.stat-upgrades b,.stat-upgrades span{grid-column:1/-1;font-size:11px}.stat-upgrades span{color:#9fb0c3;font-size:9px}.stat-upgrades button{border:0;border-radius:7px;padding:8px 4px;background:#34516a;color:#fff;font-size:9px;font-weight:800}@media(max-width:760px){.progression-label{font-size:8px}.talk{right:148px;bottom:76px}}
-
-#settingsScreen .compact-panel{max-height:92vh;overflow-y:auto;touch-action:pan-y}
+/* v3.0 NPC interaction control */
+.interact{right:74px;bottom:76px;background:#9a5b19e8;border-radius:14px;width:54px;height:48px}
+@media(max-width:760px){.interact{right:78px;bottom:80px}}
