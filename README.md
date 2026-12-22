@@ -1,4 +1,4 @@
-# FREEDOM — OPEN CITY v2.0.1
+# FREEDOM — OPEN CITY v2.1
 
 대규모 성벽 도시를 배경으로 한 1인칭 액션 어드벤처 브라우저 프로토타입입니다. 기존 상용 게임의 코드·모델·텍스처를 복제하지 않고, 독자적인 절차 생성 도시와 오리지널 3D 형태를 사용합니다. 액션 표현은 비고어 스타일입니다.
 
@@ -29,7 +29,7 @@
 - 좌측 / 우측 와이어, 해제, 베기, 거인화, 스킬 버튼
 - 세로 화면보다 가로 화면을 권장합니다.
 
-## v2.0.1 대규모 개편
+## v2.1 대규모 개편
 
 ### 월드와 그래픽
 - 고정 시드 기반 16×16 블록 도시 생성 (새로고침해도 거리 배치가 유지됨)
@@ -86,8 +86,15 @@
 - [ ] Android 가로 화면에서 HUD와 터치 버튼이 겹치지 않는지 확인
 
 
-## v2.0.1 시작 오류 수정
+## v2.1 시작 오류 수정
 - Three.js 로딩을 jsDelivr → unpkg → esm.sh 순서로 시도합니다.
 - 각 CDN 로딩에 제한 시간을 두고, 실패 시 남색 로딩 화면에 구체적인 오류를 표시합니다.
 - 서비스 워커 캐시 이름을 변경해 이전 v2 캐시가 새 파일을 가리는 문제를 방지합니다.
 - CDN 중 하나라도 접근 가능해야 실행됩니다. 모든 CDN이 차단된 환경에서는 오프라인 실행을 지원하지 않습니다.
+
+
+## v2.1 update
+- Mobile ODM layout setting: one dual-wire button or separate left/right wire buttons.
+- Each attached cable begins a short automatic reel-in immediately; hold the rise/reel control for continued pull.
+- Expanded the city reconnaissance campaign from 3 to 12 checkpoints, with individual stage names and persistent progress.
+- Added clearer checkpoint rings and responsive touch-button styling.

@@ -1,4 +1,4 @@
-// FREEDOM v2.0.1 — robust Three.js loader with CDN fallback and visible errors.
+// FREEDOM v2.1 — expanded missions, responsive mobile ODM controls and automatic tether pull.
 // GitHub Pages can serve this file from a subpath; all local assets use relative URLs.
 async function loadThree() {
   const sources = [
@@ -26,7 +26,7 @@ async function loadThree() {
 async function bootFreedom() {
 const THREE = await loadThree();
 
-// FREEDOM v2.0 — rebuilt browser prototype. Original procedural assets and non-graphic action.
+// FREEDOM v2.1 — expanded browser prototype. Original procedural assets and non-graphic action.
 const $ = (s) => document.querySelector(s);
 const canvas = $('#game');
 const isTouch = matchMedia('(pointer:coarse)').matches || innerWidth < 760;
@@ -65,7 +65,9 @@ let velocity=V(), swingVelocity=V(), leanRoll=0, reelHeld=false;
 let health=100,gas=100,blade=100,skillCooldown=0,slashCooldown=0,dashTime=0,invuln=0;
 let sensitivity=1, toastTimer=0, stepTimer=0, footstepTimer=0, elapsed=0, missionStage=0;
 const EYE=1.68, BODY_RADIUS=.43, WORLD=255;
-const saveKey='freedom-open-city-v2-save';
+const saveKey='freedom-open-city-v21-save';
+let mobileWireMode='split';
+try{mobileWireMode=localStorage.getItem('freedom-mobile-wire-mode')==='dual'?'dual':'split';}catch{}
 
 // Lighting and atmosphere
 scene.add(new THREE.HemisphereLight(0xeaf4ff,0x65594a,1.7));
@@ -245,8 +247,8 @@ function fireHook(i){
   const targets=scene.children.filter(o=>o.name==='building'||o.name==='gate tower');
   const hit=raycaster.intersectObjects(targets,false).find(h=>h.distance<155);
   if(!hit){setToast('와이어가 닿을 건물이 없습니다.');return;}
-  hooks[i]={point:hit.point.clone(),object:hit.object,ropeLength:camera.getWorldPosition(V()).distanceTo(hit.point),age:0};sound(620,.11,'triangle',.025);
-  const v=cableVisuals[i];v.anchor.visible=true;v.muzzle.visible=true;gas=Math.max(0,gas-.8);updateWireLabel();setToast(hooks.filter(Boolean).length===2?'쌍와이어 연결! Space를 누르고 있으면 릴이 감깁니다.':'와이어 연결! 반대쪽 와이어로 자세를 조절하세요.');
+  hooks[i]={point:hit.point.clone(),object:hit.object,ropeLength:camera.getWorldPosition(V()).distanceTo(hit.point),age:0,autoReel:true};sound(620,.11,'triangle',.025);
+  const v=cableVisuals[i];v.anchor.visible=true;v.muzzle.visible=true;gas=Math.max(0,gas-.8);updateWireLabel();setToast(hooks.filter(Boolean).length===2?'쌍와이어 고정 · 자동 견인 시작':'와이어 고정 · 자동 견인 시작');
 }
 function updateCables(dt){
   camera.updateMatrixWorld();
@@ -289,13 +291,18 @@ function useSkill(){
   refreshHUD();
 }
 
-// Mission objectives and persistent progress.
-const missionPoints=[V(0,0,-66),V(105,0,105),V(-145,0,-116)];
+// Expanded 12-stage city campaign: reconnaissance, supply routes and titan-zone checks.
+const missionPoints=[
+  V(0,0,-64),V(96,0,96),V(-128,0,-128),V(-96,0,32),V(160,0,-64),V(-32,0,160),
+  V(64,0,-160),V(-192,0,-64),V(192,0,160),V(0,0,192),V(-192,0,160),V(192,0,-192)
+];
+const missionNames=['북부 성벽 정찰','동부 시장 지구 확인','서부 감시탑 조사','중앙 보급로 점검','동부 외곽 경계','남부 광장 확인','북부 교차로 확보','서부 골목 정찰','남동부 관문 확인','남부 성벽 순찰','서남부 감시 지점','북동부 최종 정찰'];
+const missionDescriptions=['북쪽 표식을 확인하세요.','동쪽 시장 지구의 표식을 확인하세요.','서쪽 감시 지점을 확인하세요.','중앙 보급로 표식을 확인하세요.','동쪽 외곽 경계 표식을 확인하세요.','남쪽 광장 표식을 확인하세요.','북부 교차로 표식을 확인하세요.','서부 골목 표식을 확인하세요.','남동부 관문 표식을 확인하세요.','남쪽 성벽 표식을 확인하세요.','서남부 감시 지점을 확인하세요.','북동부 마지막 표식을 확인하세요.'];
 const checkpoints=[];
-missionPoints.forEach((p,i)=>{const group=new THREE.Group();const ring=new THREE.Mesh(new THREE.TorusGeometry(3.4,.16,8,32),new THREE.MeshBasicMaterial({color:0xffd45d}));ring.rotation.x=Math.PI/2;group.add(ring);const pillar=new THREE.Mesh(new THREE.CylinderGeometry(.12,.12,3.8,8),new THREE.MeshBasicMaterial({color:0xffd45d,transparent:true,opacity:.35}));pillar.position.y=1.8;group.add(pillar);group.position.copy(p).add(V(0,2.4,0));scene.add(group);checkpoints.push({group,done:false,index:i});});
-let savedProgress=0;try{savedProgress=clamp(Number(localStorage.getItem(saveKey)||0),0,3);}catch{}
+missionPoints.forEach((p,i)=>{const group=new THREE.Group();const color=i===11?0x8de5ff:0xffd45d;const ring=new THREE.Mesh(new THREE.TorusGeometry(3.4,.16,10,40),new THREE.MeshBasicMaterial({color,emissive:color,emissiveIntensity:.22}));ring.rotation.x=Math.PI/2;group.add(ring);const pillar=new THREE.Mesh(new THREE.CylinderGeometry(.12,.12,4.2,10),new THREE.MeshBasicMaterial({color,transparent:true,opacity:.38}));pillar.position.y=1.9;group.add(pillar);const halo=new THREE.Mesh(new THREE.TorusGeometry(2.1,.055,6,32),new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.55}));halo.rotation.x=Math.PI/2;halo.position.y=3.6;group.add(halo);group.position.copy(p).add(V(0,2.4,0));scene.add(group);checkpoints.push({group,done:false,index:i});});
+let savedProgress=0;try{savedProgress=clamp(Number(localStorage.getItem(saveKey)||0),0,checkpoints.length);}catch{}
 checkpoints.forEach((c,i)=>{if(i<savedProgress){c.done=true;c.group.visible=false;}});missionStage=savedProgress;
-function updateMissionHUD(){const done=checkpoints.filter(c=>c.done).length;$('#progressBar').style.width=`${done/3*100}%`;$('#missionTitle').textContent=done<3?'도시 정찰':'정찰 완료';$('#missionText').textContent=done<3?`정찰 표식 ${done}/3곳 방문 · 미니맵의 금색 표식을 따라가세요.`:'정찰 완료 · 남은 거인을 찾아 도시를 탐험하세요.';}
+function updateMissionHUD(){const done=checkpoints.filter(c=>c.done).length;const total=checkpoints.length;$('#progressBar').style.width=`${done/total*100}%`;$('#missionTitle').textContent=done<total?`${done+1}. ${missionNames[done]}`:'도시 정찰 캠페인 완료';$('#missionText').textContent=done<total?`${missionDescriptions[done]} 진행 ${done}/${total} · 미니맵의 금색 표식을 따라가세요.`:`전체 ${total}개 임무 완료 · 남은 거인을 찾아 도시를 탐험하세요.`;}
 function districtName(){const x=player.position.x,z=player.position.z;if(Math.abs(x)<38&&Math.abs(z)<38)return '중앙 광장';if(z< -100)return '북부 지구';if(z>100)return '남부 지구';if(x< -100)return '서부 지구';if(x>100)return '동부 지구';return '상업 지구';}
 
 // Collision: capsule-like player footprint, axis-separated sliding and roof landing.
@@ -317,6 +324,8 @@ $('#startButton').addEventListener('click',startGame);$('#settingsButton').addEv
 $('#resumeButton').addEventListener('click',()=>{setPaused(false);if(!isTouch)canvas.requestPointerLock?.();});$('#pauseTop').addEventListener('click',()=>setPaused(!paused));
 $('#quitButton').addEventListener('click',()=>{setPaused(false);started=false;$('#hud').classList.add('hidden');$('#mobileControls').classList.add('hidden');$('#startScreen').classList.remove('hidden');if(document.pointerLockElement)document.exitPointerLock();});
 $('#resetSave').addEventListener('click',()=>{try{localStorage.removeItem(saveKey);}catch{}checkpoints.forEach(c=>{c.done=false;c.group.visible=true;});missionStage=0;updateMissionHUD();setPaused(false);setToast('저장 데이터가 초기화되었습니다.');});
+function applyWireMode(mode){mobileWireMode=mode;$('#wireMode').value=mode;$('#bothHook').classList.toggle('hidden',mode!=='dual');$('#leftHook').classList.toggle('hidden',mode!=='split');$('#rightHook').classList.toggle('hidden',mode!=='split');}
+applyWireMode(mobileWireMode);$('#wireMode').addEventListener('change',e=>{applyWireMode(e.target.value);try{localStorage.setItem('freedom-mobile-wire-mode',e.target.value);}catch{}setToast(e.target.value==='dual'?'양쪽 와이어 버튼 1개 모드':'좌/우 와이어 버튼 2개 모드');});
 $('#sensitivity').addEventListener('input',e=>{sensitivity=Number(e.target.value);$('#sensitivityValue').textContent=`${sensitivity.toFixed(1)}×`;});
 $('#fov').addEventListener('input',e=>{camera.fov=Number(e.target.value);camera.updateProjectionMatrix();$('#fovValue').textContent=`${camera.fov}°`;});
 $('#quality').addEventListener('change',e=>applyQuality(e.target.value));
@@ -340,7 +349,7 @@ base.addEventListener('pointerdown',e=>{e.preventDefault();stick.id=e.pointerId;
 canvas.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'||!started||paused||e.clientX<innerWidth*.38)return;lookId=e.pointerId;lastLook={x:e.clientX,y:e.clientY};canvas.setPointerCapture(e.pointerId);});canvas.addEventListener('pointermove',e=>{if(lookId===e.pointerId){look(e.clientX-lastLook.x,e.clientY-lastLook.y);lastLook={x:e.clientX,y:e.clientY};}});function stopLook(e){if(lookId===e.pointerId)lookId=null;}canvas.addEventListener('pointerup',stopLook);canvas.addEventListener('pointercancel',stopLook);
 const bindPress=(id,down,up=()=>{})=>{const el=$(id);el.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();down(e);});el.addEventListener('pointerup',e=>{e.preventDefault();up(e);});el.addEventListener('pointercancel',up);el.addEventListener('lostpointercapture',up);};
 bindPress('#jumpButton',()=>{if(hooks.some(Boolean))reelHeld=true;else if(grounded){velocity.y=titanForm?9.2:7.2;grounded=false;}},()=>reelHeld=false);
-bindPress('#leftHook',()=>fireHook(0));bindPress('#rightHook',()=>fireHook(1));bindPress('#releaseHook',releaseAll);bindPress('#slashButton',doSlash);bindPress('#transformButton',transform);bindPress('#skillButton',useSkill);
+bindPress('#bothHook',()=>{fireHook(0);fireHook(1);});bindPress('#leftHook',()=>fireHook(0));bindPress('#rightHook',()=>fireHook(1));bindPress('#releaseHook',releaseAll);bindPress('#slashButton',doSlash);bindPress('#transformButton',transform);bindPress('#skillButton',useSkill);
 
 // Audio: lightweight synthesized cues, initialized only after user gesture.
 let audioCtx=null;
@@ -385,13 +394,13 @@ function updatePlayer(dt){
   const speed=(titanForm?9.3:7.4)*(dashTime>0?1.65:1);const sn=Math.sin(yaw),cs=Math.cos(yaw);
   const wishX=(input.x*cs-input.z*sn)*speed,wishZ=(-input.x*sn-input.z*cs)*speed;
   const hasHooks=hooks.some(Boolean)&&!titanForm;
-  if(hasHooks){for(const h of hooks){if(!h)continue;if(reelHeld&&gas>0){h.ropeLength=Math.max(3,h.ropeLength-19*dt);gas=Math.max(0,gas-5.5*dt);}}}
+  if(hasHooks){for(const h of hooks){if(!h)continue;if((reelHeld||h.autoReel)&&gas>0){h.ropeLength=Math.max(4.2,h.ropeLength-(h.autoReel?13.5:19)*dt);gas=Math.max(0,gas-(h.autoReel?3.8:5.5)*dt);if(h.ropeLength<=4.25||h.age>1.35)h.autoReel=false;}}}
   const accel=hasHooks?3.2:24;velocity.x=damp(velocity.x,wishX,accel,dt);velocity.z=damp(velocity.z,wishZ,accel,dt);
   if(!hasHooks&&input.lengthSq()<.01){velocity.x=damp(velocity.x,0,9,dt);velocity.z=damp(velocity.z,0,9,dt);}
   // Enforce rope length after input acceleration so outward radial velocity cannot accumulate.
   if(hasHooks){for(const h of hooks){if(!h)continue;const anchorPlayer=V(player.position.x,player.position.y-.2,player.position.z);const rope=anchorPlayer.clone().sub(h.point);const distance=rope.length();if(distance>h.ropeLength){const n=rope.normalize();const excess=distance-h.ropeLength;player.position.addScaledVector(n,-Math.min(excess,.9));const radial=velocity.dot(n);if(radial>0)velocity.addScaledVector(n,-radial);const tension=Math.min(58,excess*26);velocity.addScaledVector(n,-tension*dt);}if(distance>170)releaseAll();}}
   velocity.y-= (titanForm?17:19)*dt;
-  if(reelHeld&&hasHooks&&gas>0){velocity.y+=13*dt;}
+  if(reelHeld&&hasHooks&&gas>0){velocity.y+=13*dt;}else if(hasHooks&&hooks.some(h=>h&&h.autoReel)){velocity.y+=5.5*dt;}
   reelSpools.forEach((spool,i)=>{if(hooks[i])spool.rotation.x+=dt*(reelHeld?34:12);});
   if(dashTime>0)dashTime=Math.max(0,dashTime-dt);
   const oldY=player.position.y,nextY=oldY+velocity.y*dt;const floor=floorHeightAt(player.position.x,player.position.z,oldY-(player.userData.height||EYE),nextY-(player.userData.height||EYE));
@@ -414,7 +423,7 @@ function updatePlayer(dt){
   if(slashFlash>0){slashFlash-=dt;if(slashFlash<=0)slashFx.visible=false;}
   if(toastTimer>0){toastTimer-=dt;if(toastTimer<=0)$('#toast').classList.add('hidden');}
   // Mission checkpoint triggers.
-  for(const c of checkpoints){if(!c.done&&player.position.distanceTo(V(c.group.position.x,player.position.y,c.group.position.z))<7.5){c.done=true;c.group.visible=false;missionStage++;try{localStorage.setItem(saveKey,String(missionStage));}catch{}updateMissionHUD();setToast(`정찰 표식 ${missionStage}/3 확인 완료!`);if(missionStage===3){$('#completeToast').classList.remove('hidden');setTimeout(()=>$('#completeToast').classList.add('hidden'),2600);}}}
+  for(const c of checkpoints){if(!c.done&&player.position.distanceTo(V(c.group.position.x,player.position.y,c.group.position.z))<7.5){c.done=true;c.group.visible=false;missionStage++;try{localStorage.setItem(saveKey,String(missionStage));}catch{}updateMissionHUD();setToast(`정찰 임무 ${missionStage}/${checkpoints.length} 확인 완료!`);if(missionStage===checkpoints.length){$('#completeToast').textContent='12개 도시 정찰 임무 완료!';$('#completeToast').classList.remove('hidden');setTimeout(()=>$('#completeToast').classList.add('hidden'),3200);}}}
   $('#districtLabel').textContent=districtName();updateWireLabel();
 }
 
