@@ -20,3 +20,12 @@
 
 ## 주의
 본 버전은 독자적인 캐릭터·도시·거인 모델을 사용한 프로토타입이며, 완성 상용 게임이 아닙니다. 실제 모바일 기기 및 여러 브라우저에서 추가 테스트가 필요합니다.
+
+
+## v3.1 — Selectable inherited titan test mode
+- Select one of four original titan archetypes in Settings: Striker, Armored, Agile, or Colossus.
+- Press “Inherit selected titan ability (test)” before transforming. Transformation is intentionally locked until a titan type has been inherited.
+- Each type has a distinct procedural full-body avatar silhouette, body scale, palette, articulated limbs, movement speed, and active skill.
+- Titan mode uses a pulled-back third-person camera so the full avatar and its movement can be seen.
+- The selected test type is stored locally; inheritance itself is session-only.
+- This remains a browser prototype and needs real-device playtesting.

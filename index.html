@@ -9,14 +9,14 @@
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icon.svg" type="image/svg+xml">
   <meta name="description" content="FREEDOM Open City - first-person ODM action prototype">
-  <title>FREEDOM — Open City v2.1</title>
+  <title>FREEDOM — Open City v3.1</title>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
   <canvas id="game" aria-label="3D game"></canvas>
   <div id="loading" class="overlay"><div class="loading-card"><div class="brand-mark">FREEDOM</div><div class="loading-track"><i id="loadingBar"></i></div><p id="loadingText">도시를 준비하는 중...</p></div></div>
   <header id="hud" class="hidden">
-    <div class="brand">FREEDOM <small>OPEN CITY · V3.0</small></div>
+    <div class="brand">FREEDOM <small>OPEN CITY · V3.1</small></div>
     <section id="missionBox" class="glass"><div class="eyebrow">현재 임무</div><b id="missionTitle">도시 정찰</b><span id="missionText">정찰 지점을 확인하세요.</span><div class="progress"><i id="progressBar"></i></div></section>
     <section id="statusPanel" class="glass"><span id="districtLabel">중앙 지구</span><span id="wireLabel">와이어 대기</span></section>
     <section id="abilityHud" class="glass">
@@ -84,6 +84,10 @@
       <label class="setting-row">마우스 감도 <output id="sensitivityValue">1.0×</output><input id="sensitivity" type="range" min="0.4" max="2.0" step="0.1" value="1"></label>
       <label class="setting-row">시야각 <output id="fovValue">76°</output><input id="fov" type="range" min="60" max="100" step="1" value="76"></label>
       <label class="setting-row">그래픽 품질 <select id="quality"><option value="high">높음</option><option value="medium" selected>보통</option><option value="low">낮음 (모바일 권장)</option></select></label>
+      <label class="setting-row">테스트 계승 거인 종류 <select id="titanType"><option value="striker">돌격형 · 13.5m</option><option value="armored">장갑형 · 18m</option><option value="agile">기동형 · 11.5m</option><option value="colossus">거대형 · 24m</option></select></label>
+      <p id="titanTypeInfo" class="setting-hint">선택한 종류의 크기와 기술이 적용됩니다.</p>
+      <button id="inheritTitanButton" class="secondary">선택한 거인 능력 계승 (테스트)</button>
+      <p class="setting-hint">테스트 모드: 원하는 거인 종류를 직접 선택하고 계승할 수 있습니다. 계승한 종류로만 변신할 수 있습니다.</p>
       <label class="setting-row">모바일 와이어 버튼 <select id="wireMode"><option value="dual">버튼 1개 · 양쪽 와이어 동시</option><option value="split" selected>버튼 2개 · 좌/우 개별 와이어</option></select></label>
       <p class="setting-hint">버튼 1개는 양쪽 와이어를 동시에 발사합니다. 버튼 2개는 왼쪽 화면에 왼쪽 와이어, 오른쪽 화면에 오른쪽 와이어가 표시됩니다.</p>
       <button id="settingsBack" class="primary">돌아가기</button>
