@@ -1,4 +1,4 @@
-// FREEDOM v2.2 — expanded city campaign, refined mobile ODM controls and responsive auto-reel.
+// FREEDOM v3.0 — expanded original city action prototype.
 // GitHub Pages can serve this file from a subpath; all local assets use relative URLs.
 async function loadThree() {
   const sources = [
@@ -26,7 +26,7 @@ async function loadThree() {
 async function bootFreedom() {
 const THREE = await loadThree();
 
-// FREEDOM v2.2 — expanded browser prototype. Original procedural assets and non-graphic action.
+// FREEDOM v3.0 — expanded original open-city prototype, adaptive ODM, titan AI and progression.
 const $ = (s) => document.querySelector(s);
 const canvas = $('#game');
 const isTouch = matchMedia('(pointer:coarse)').matches || innerWidth < 760;
@@ -66,6 +66,10 @@ let health=100,gas=100,blade=100,skillCooldown=0,slashCooldown=0,dashTime=0,invu
 let sensitivity=1, toastTimer=0, stepTimer=0, footstepTimer=0, elapsed=0, missionStage=0;
 const EYE=1.68, BODY_RADIUS=.43, WORLD=255;
 const saveKey='freedom-open-city-v21-save';
+const profileKey='freedom-open-city-v30-profile';
+let profile={level:1,xp:0,statPoints:0,power:1,agility:1,control:1,mastered:[]};
+try{const raw=JSON.parse(localStorage.getItem(profileKey)||'null');if(raw&&typeof raw==='object')profile={...profile,...raw};}catch{}if(!Array.isArray(profile.mastered))profile.mastered=[];profile.level=Math.max(1,Number(profile.level)||1);profile.statPoints=Math.max(0,Number(profile.statPoints)||0);
+let titanKills=0; let npcQuest=null; let inheritedSkillIndex=0;
 let mobileWireMode='split';
 try{mobileWireMode=localStorage.getItem('freedom-mobile-wire-mode')==='dual'?'dual':'split';}catch{}
 
@@ -89,7 +93,7 @@ const windowMat=new THREE.MeshStandardMaterial({color:0x344c5c,roughness:.35,met
 const windowGeo=new THREE.PlaneGeometry(.72,1.05); const windowInstances=new THREE.InstancedMesh(windowGeo,windowMat,30000); windowInstances.instanceMatrix.setUsage(THREE.StaticDrawUsage); scene.add(windowInstances); let windowCount=0;
 const dummy=new THREE.Object3D();
 // Repeated facade parts use instancing to keep the large city responsive on phones.
-const buildingMat=mat(0xffffff), buildingInstances=new THREE.InstancedMesh(new THREE.BoxGeometry(1,1,1),buildingMat,520);buildingInstances.name='building';
+const buildingMat=mat(0xffffff), buildingInstances=new THREE.InstancedMesh(new THREE.BoxGeometry(1,1,1),buildingMat,520);buildingInstances.name='building';buildingInstances.userData.wireAttach=true;
 const roofInstances=new THREE.InstancedMesh(new THREE.ConeGeometry(1,1,4),mat(0xffffff),520);
 const doorInstances=new THREE.InstancedMesh(new THREE.BoxGeometry(1,1,1),mat(0x49382d),520);
 const lintelInstances=new THREE.InstancedMesh(new THREE.BoxGeometry(1,1,1),mat(0x625244),520);
@@ -97,7 +101,7 @@ const corniceInstances=new THREE.InstancedMesh(new THREE.BoxGeometry(1,1,1),mat(
 const chimneyInstances=new THREE.InstancedMesh(new THREE.BoxGeometry(1,1,1),mat(0x554b44),300);
 let buildingCount=0,roofCount=0,doorCount=0,lintelCount=0,corniceCount=0,chimneyCount=0;
 function addBox(name,x,y,z,w,h,d,material,solid=true,extra={}) {
-  const mesh=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),material); mesh.name=name; mesh.position.set(x,y,z); mesh.castShadow=true; mesh.receiveShadow=true; scene.add(mesh);
+  const mesh=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),material); mesh.name=name; mesh.userData.wireAttach=true; mesh.position.set(x,y,z); mesh.castShadow=true; mesh.receiveShadow=true; scene.add(mesh);
   if(solid){const b={x,z,hw:w/2,hd:d/2,minY:y-h/2,maxY:y+h/2,name};blockers.push(b);if(extra.roof)roofPlatforms.push({x,z,hw:w/2-.12,hd:d/2-.12,y:y+h/2});}
   return mesh;
 }
@@ -174,7 +178,7 @@ for(const [x,z,rot] of [[0,-WORLD+5,0],[0,WORLD-5,Math.PI],[WORLD-5,0,-Math.PI/2
 // Titan rig with articulated shoulders, elbows, hips, knees, hands and facial features.
 const titanSkin=mat(0xb78370,.92),titanLight=mat(0xc9977e,.9),titanShade=mat(0x8a5f53,.94),titanCloth=mat(0x62554d,.96),titanEye=new THREE.MeshBasicMaterial({color:0xffc66b});
 function makeTitan(x,z,scale=1,kind=0){
-  const group=new THREE.Group();group.position.set(x,0,z);group.scale.setScalar(scale);
+  const group=new THREE.Group();group.position.set(x,0,z);group.scale.setScalar(scale);group.userData.wireAttach=true;
   const torso=new THREE.Group();torso.position.y=4.2;group.add(torso);
   const chest=new THREE.Mesh(new THREE.CapsuleGeometry(.94,2.1,6,12),titanSkin);chest.scale.set(1.1,1.12,.72);chest.castShadow=true;torso.add(chest);
   const pelvis=new THREE.Mesh(new THREE.SphereGeometry(.94,14,12),titanShade);pelvis.position.y=-1.55;pelvis.scale.set(1.05,.68,.75);torso.add(pelvis);
@@ -200,11 +204,27 @@ function makeTitan(x,z,scale=1,kind=0){
     const foot=new THREE.Mesh(new THREE.BoxGeometry(.52,.28,.78),titanShade);foot.position.set(0,-1.25,-.18);knee.add(foot);
   }
   const loin=new THREE.Mesh(new THREE.BoxGeometry(1.25,.58,.82),titanCloth);loin.position.set(0,-1.6,0);group.add(loin);
+  // Distinctive original titan silhouettes: shoulder ridges, back plates and hair-like crest.
+  for(const side of [-1,1]){const plate=new THREE.Mesh(new THREE.SphereGeometry(.52,12,10),titanShade);plate.position.set(side*1.03,5.05,.02);plate.scale.set(1.15,.62,.9);torso.add(plate);for(let r=0;r<3;r++){const ridge=new THREE.Mesh(new THREE.BoxGeometry(.12,.72,.18),titanLight);ridge.position.set(side*(.72+r*.18),3.9,.58);ridge.rotation.z=side*.18;torso.add(ridge);}}
+  const crest=new THREE.Group();crest.position.set(0,2.78,.02);headRig.add(crest);for(let k=0;k<5;k++){const tuft=new THREE.Mesh(new THREE.ConeGeometry(.13,.62+(k%2)*.18,6),titanShade);tuft.position.set((k-2)*.17,.2,.1);tuft.rotation.z=(k-2)*-.17;crest.add(tuft);}
+  if(kind%3===1){const hornMat=titanShade.clone();const h1=new THREE.Mesh(new THREE.ConeGeometry(.18,.72,7),hornMat),h2=h1.clone();h1.position.set(-.42,2.72,-.02);h2.position.set(.42,2.72,-.02);h1.rotation.z=-.38;h2.rotation.z=.38;headRig.add(h1,h2);}else if(kind%3===2){const mantle=new THREE.Mesh(new THREE.BoxGeometry(1.8,.42,.95),titanCloth);mantle.position.set(0,1.15,.36);torso.add(mantle);}
+  const skinVariant=titanSkin.clone();skinVariant.color.setHex([0xb78370,0xa97865,0x9b806f][kind%3]);chest.material=skinVariant;
   scene.add(group);
-  const titan={group,torso,headRig,arms,legs,hp:100,maxHp:100,stun:0,phase:rng()*6,walk:0,attackTimer:randRange(rng,1,2),dead:false,fall:0,scale,kind,state:'idle',baseX:x,baseZ:z};titans.push(titan);return titan;
+  const titan={group,torso,headRig,arms,legs,hp:100+kind%3*12,maxHp:100+kind%3*12,stun:0,phase:rng()*6,walk:0,attackTimer:randRange(rng,1,2),dead:false,fall:0,scale,kind,state:'idle',baseX:x,baseZ:z};titans.push(titan);return titan;
 }
-const titanSpawns=[[-72,-92,1.05], [95,-82,1.25],[-142,78,.9],[145,116,1.1],[28,-185,1.35],[-205,20,1],[200,-168,1.2],[64,188,.95],[-170,-170,1.15],[176,28,.9],[12,145,1.05],[-36,205,1.25]];
+const titanSpawns=[[-72,-92,1.05], [95,-82,1.25],[-142,78,.9],[145,116,1.1],[28,-185,1.35],[-205,20,1],[200,-168,1.2],[64,188,.95],[-170,-170,1.15],[176,28,.9],[12,145,1.05],[-36,205,1.25],[112,42,1.42],[-112,-32,.88],[42,112,1.18],[ -42,-132,1.3]];
 titanSpawns.forEach(([x,z,s],i)=>makeTitan(x,z,s,i%3));
+
+// Friendly dispatch NPCs: talk, accept field assignments, then return for rewards.
+const npcs=[];
+function makeNPC(x,z,name,role,color){const g=new THREE.Group();g.position.set(x,0,z);const uniform=mat(color),coat=mat(0x465b63),face=mat(0xc99b7c),metal=mat(0xb28a4c,.35,.6);const body=new THREE.Mesh(new THREE.CapsuleGeometry(.34,.9,4,8),uniform);body.position.y=1.05;g.add(body);const head=new THREE.Mesh(new THREE.SphereGeometry(.27,12,10),face);head.position.y=1.86;g.add(head);const cap=new THREE.Mesh(new THREE.CylinderGeometry(.3,.32,.12,12),coat);cap.position.y=2.1;g.add(cap);for(const side of [-1,1]){const arm=new THREE.Mesh(new THREE.CapsuleGeometry(.12,.55,3,7),uniform);arm.position.set(side*.42,1.12,0);arm.rotation.z=side*.18;g.add(arm);}const badge=new THREE.Mesh(new THREE.BoxGeometry(.16,.2,.04),metal);badge.position.set(.12,1.42,-.29);g.add(badge);const marker=new THREE.Mesh(new THREE.OctahedronGeometry(.25),new THREE.MeshBasicMaterial({color:0xffd36b}));marker.position.y=2.55;g.add(marker);scene.add(g);npcs.push({group:g,name,role,marker,questState:'new',phase:rng()*5});}
+makeNPC(4,2,'레온','작전 담당관',0x526b80);makeNPC(-24,18,'미라','보급 담당관',0x80664c);makeNPC(28,-18,'에단','훈련 교관',0x52634e);makeNPC(115,38,'세라','동부 연락원',0x6b587b);makeNPC(-118,-42,'노아','서부 연락원',0x6d6b4d);
+function saveProfile(){try{localStorage.setItem(profileKey,JSON.stringify(profile));}catch{}}
+function awardXP(amount){profile.xp+=amount;while(profile.xp>=profile.level*100){profile.xp-=profile.level*100;profile.level++;profile.statPoints++;setToast(`레벨 ${profile.level} 달성! 능력치 포인트 +1`);}saveProfile();}
+function nearestNPC(max=5.5){let best=null,d=max;for(const n of npcs){const nd=player.position.distanceTo(n.group.position);if(nd<d){d=nd;best=n;}}return best;}
+function interactNPC(){const n=nearestNPC();if(!n){setToast('대화할 NPC가 가까이에 없습니다.');return;}if(n.questState==='new'){n.questState='active';n.questStartKills=titanKills;npcQuest=n;updateMissionHUD();setToast(`${n.name}: 주변 구역의 거인 활동을 확인하고 돌아와 주세요.`);}else if(n.questState==='active'){if(titanKills>(n.questStartKills||0)){n.questState='done';npcQuest=null;updateMissionHUD();awardXP(90);profile.statPoints++;saveProfile();setToast(`${n.name}: 임무 완료! 경험치와 능력치 포인트를 받았습니다.`);}else setToast(`${n.name}: 거인 활동을 조사한 뒤 다시 와 주세요.`);}else{profile.statPoints++;saveProfile();setToast(`${n.name}: 훈련 보상으로 능력치 포인트 +1`);}}
+function allocateStat(stat){if(profile.statPoints<=0){setToast('사용 가능한 능력치 포인트가 없습니다.');return;}if(!['power','agility','control'].includes(stat))return;profile[stat]++;profile.statPoints--;saveProfile();setToast(`${stat==='power'?'힘':stat==='agility'?'민첩': '기동 제어'} 능력치 상승!`);refreshHUD();}
+
 
 // Detailed first-person ODM equipment, arms, hands, reels, blade housings and animation pivots.
 const cameraRig=new THREE.Group();camera.add(cameraRig);
@@ -249,18 +269,19 @@ function releaseAll(){const had=hooks.some(Boolean);releaseHook(0);releaseHook(1
 function fireHook(i){
   if(!started||paused||titanForm){if(titanForm)setToast('거인 모드에서는 입체기동 장비를 사용할 수 없습니다.');return;}
   if(gas<2){setToast('가스가 부족합니다.');return;}
-  camera.updateMatrixWorld();const x=i===0?-.045:.045;raycaster.setFromCamera(new THREE.Vector2(x,0),camera);
-  const targets=scene.children.filter(o=>o.name==='building'||o.name==='gate tower');
-  const hit=raycaster.intersectObjects(targets,false).find(h=>h.distance<155);
-  if(!hit){setToast('와이어가 닿을 건물이 없습니다.');return;}
-  hooks[i]={point:hit.point.clone(),object:hit.object,ropeLength:camera.getWorldPosition(V()).distanceTo(hit.point),age:0,autoReel:true};reelBoostToggle=false;sound(620,.11,'triangle',.025);
+  camera.updateMatrixWorld();const x=i===0?-.035:.035;raycaster.setFromCamera(new THREE.Vector2(x,0),camera);
+  const targets=[buildingInstances,...scene.children.filter(o=>o.userData?.wireAttach),...titans.filter(t=>!t.dead).map(t=>t.group)];
+  const hit=raycaster.intersectObjects([...new Set(targets)],true).find(h=>h.distance<235&&h.object!==ground&&!h.object.userData?.noWire);
+  if(!hit){setToast('조준점에 연결할 표면이 없습니다.');return;}
+  const isInstance=!!hit.object.isInstancedMesh;const localPoint=isInstance?null:hit.object.worldToLocal(hit.point.clone());
+  hooks[i]={point:hit.point.clone(),localPoint,object:isInstance?null:hit.object,ropeLength:camera.getWorldPosition(V()).distanceTo(hit.point),age:0,autoReel:true};reelBoostToggle=false;sound(620,.11,'triangle',.025);
   const v=cableVisuals[i];v.anchor.visible=true;v.muzzle.visible=true;gas=Math.max(0,gas-.8);updateWireLabel();setToast(hooks.filter(Boolean).length===2?'쌍와이어 고정 · 자동 견인 시작':'와이어 고정 · 자동 견인 시작');
 }
 function updateCables(dt){
   camera.updateMatrixWorld();
   for(let i=0;i<2;i++){
     const h=hooks[i],v=cableVisuals[i];if(!h){hideCable(i);continue;}
-    h.age+=dt;const start=cableOrigin(v.side),end=h.point;const delta=end.clone().sub(start),length=delta.length();
+    h.age+=dt;const start=cableOrigin(v.side),end=h.object?.localToWorld&&h.localPoint?h.object.localToWorld(h.localPoint.clone()):h.point;const delta=end.clone().sub(start),length=delta.length();
     if(length<.05){hideCable(i);continue;}
     const mid=start.clone().add(end).multiplyScalar(.5);const q=new THREE.Quaternion().setFromUnitVectors(V(0,1,0),delta.clone().normalize());
     v.group.position.copy(mid);v.group.quaternion.copy(q);v.glow.scale.set(1,length,1);v.core.scale.set(1,length,1);v.anchor.position.copy(end);v.anchor.quaternion.copy(q);v.muzzle.position.copy(start);v.group.visible=true;v.anchor.visible=true;v.muzzle.visible=true;
@@ -271,12 +292,13 @@ function updateCables(dt){
 const slashFx=new THREE.Group();camera.add(slashFx);const slashArc=new THREE.Mesh(new THREE.TorusGeometry(1.05,.035,6,32,Math.PI*1.25),new THREE.MeshBasicMaterial({color:0xd8f3ff,transparent:true,opacity:.9}));slashArc.position.set(0,-.1,-1.85);slashArc.rotation.z=-.55;slashFx.add(slashArc);slashFx.visible=false;
 let slashFlash=0;
 function refreshHUD(){
-  $('#modeLabel').textContent=titanForm?'거인 모드':'인간 모드';const target=findTarget(34,.86);$('#targetLabel').textContent=target?`거인 HP ${Math.ceil(target.hp)}%`:hooks.filter(Boolean).length?`${hooks.filter(Boolean).length}개 와이어`:'목표 없음';
+  $('#modeLabel').textContent=titanForm?'거인 모드':'인간 모드';const target=findTarget(34,.86);$('#targetLabel').textContent=target?`거인 HP ${Math.ceil(target.hp/target.maxHp*100)}%`:hooks.filter(Boolean).length?`${hooks.filter(Boolean).length}개 와이어`:'목표 없음';
   $('#healthBar').style.width=`${health}%`;$('#gasBar').style.width=`${gas}%`;$('#bladeBar').style.width=`${blade}%`;
   $('#healthText').textContent=Math.round(health);$('#gasText').textContent=Math.round(gas);$('#bladeText').textContent=Math.round(blade);
-  $('#skillLabel').textContent=skillCooldown>0?`스킬 ${skillCooldown.toFixed(1)}초`:'스킬 준비';$('#cooldownLabel').textContent=titanForm?'E 충격파 · T 인간화':'Shift/E 부스트 · T 거인화';
+  $('#skillLabel').textContent=skillCooldown>0?`스킬 ${skillCooldown.toFixed(1)}초`:(profile.mastered.length?`계승: ${profile.mastered[inheritedSkillIndex%profile.mastered.length]}`:'스킬 준비');$('#cooldownLabel').textContent=titanForm?'E 충격파 · T 인간화':'Shift/E 부스트 · T 거인화';
+  const extra=$('#progressionLabel');if(extra)extra.textContent=`Lv.${profile.level} · 힘 ${profile.power} · 민첩 ${profile.agility} · 제어 ${profile.control} · 포인트 ${profile.statPoints}`;
 }
-function transform(){if(!started||paused)return;titanForm=!titanForm;sound(titanForm?95:180,.42,'sawtooth',.035);if(titanForm){releaseAll();player.position.y+=.67;cameraRig.visible=false;armRigs.forEach(a=>a.rig.visible=false);titanHands.visible=true;player.userData.height=2.35;setToast('거인화! 강력한 근접 액션 모드');}else{player.position.y=Math.max(EYE,player.position.y-.67);cameraRig.visible=true;armRigs.forEach(a=>a.rig.visible=true);titanHands.visible=false;player.userData.height=EYE;setToast('인간 모드 · 입체기동 장비 사용 가능');}refreshHUD();}
+function transform(){if(!started||paused)return;titanForm=!titanForm;sound(titanForm?95:180,.42,'sawtooth',.035);if(titanForm){releaseAll();player.position.y+=.67;health=Math.min(100,health+8);player.position.y+=.0;cameraRig.visible=false;armRigs.forEach(a=>a.rig.visible=false);titanHands.visible=true;player.userData.height=2.35;setToast('거인화! 강력한 근접 액션 모드');}else{player.position.y=Math.max(EYE,player.position.y-.67);cameraRig.visible=true;armRigs.forEach(a=>a.rig.visible=true);titanHands.visible=false;player.userData.height=EYE;setToast('인간 모드 · 입체기동 장비 사용 가능');}refreshHUD();}
 function findTarget(maxDistance,cone=.78){
   const origin=camera.getWorldPosition(V()),forward=camera.getWorldDirection(V());let best=null,bestD=maxDistance;
   for(const t of titans){if(t.dead||t.hp<=0)continue;const center=t.group.position.clone().add(V(0,4.1*t.scale,0));const delta=center.sub(origin),d=delta.length();if(d<bestD&&forward.dot(delta.normalize())>cone){best=t;bestD=d;}}
@@ -287,13 +309,13 @@ function doSlash(){
   if(!titanForm&&blade<8){setToast('블레이드 에너지가 부족합니다.');return;}
   slashCooldown=titanForm?.82:.48;sound(titanForm?115:540,.16,'sawtooth',.03);if(!titanForm)blade=Math.max(0,blade-8);slashFlash=.2;slashFx.visible=true;slashArc.scale.setScalar(titanForm?1.65:1);
   const target=findTarget(titanForm?13:8,titanForm?.62:.76);
-  if(target){target.hp=Math.max(0,target.hp-(titanForm?48:30));target.stun=target.hp>0?1.0:2.0;target.state=target.hp>0?'stunned':'defeated';setToast(target.hp<=0?'거인을 제압했습니다!':'정확한 타격!');}
+  if(target){target.hp=Math.max(0,target.hp-(titanForm?48+profile.power*4:30+profile.agility*1.5));target.stun=target.hp>0?1.0:2.0;target.state=target.hp>0?'stunned':'defeated';setToast(target.hp<=0?'거인을 제압했습니다!':'정확한 타격!');}
   else setToast('공격이 빗나갔습니다.');refreshHUD();
 }
 function useSkill(){
   if(!started||paused||skillCooldown>0)return;
-  if(titanForm){sound(72,.32,'triangle',.045);skillCooldown=6;const target=findTarget(17,.35);if(target){target.hp=Math.max(0,target.hp-42);target.stun=1.5;target.state=target.hp?'stunned':'defeated';}setToast('거인 충격파!');}
-  else {if(gas<14){setToast('가스가 부족합니다.');return;}sound(760,.18,'sawtooth',.025);gas-=14;skillCooldown=4.5;dashTime=.42;const dir=camera.getWorldDirection(V());dir.y=0;dir.normalize();velocity.addScaledVector(dir,18);setToast('고속 부스트!');}
+  if(titanForm){sound(72,.32,'triangle',.045);skillCooldown=6;const target=findTarget(20,.28);const inherited=profile.mastered.length?profile.mastered[inheritedSkillIndex%profile.mastered.length]:'shock';const damage=inherited==='roar'?58:inherited==='dash'?50:42;if(target){target.hp=Math.max(0,target.hp-damage+profile.power*3);target.stun=1.7;target.state=target.hp?'stunned':'defeated';}setToast(inherited==='roar'?'계승 스킬 · 포효 충격파!':inherited==='dash'?'계승 스킬 · 돌진 충격파!':'거인 충격파!');}
+  else {if(gas<14){setToast('가스가 부족합니다.');return;}sound(760,.18,'sawtooth',.025);gas-=Math.max(7,14-profile.control*.6);skillCooldown=Math.max(2.8,4.5-profile.control*.12);dashTime=.42+profile.agility*.015;const dir=camera.getWorldDirection(V());dir.y=0;dir.normalize();velocity.addScaledVector(dir,18);setToast('고속 부스트!');}
   refreshHUD();
 }
 
@@ -309,7 +331,7 @@ const checkpoints=[];
 missionPoints.forEach((p,i)=>{const group=new THREE.Group();const color=i===11?0x8de5ff:0xffd45d;const ring=new THREE.Mesh(new THREE.TorusGeometry(3.4,.16,10,40),new THREE.MeshBasicMaterial({color,emissive:color,emissiveIntensity:.22}));ring.rotation.x=Math.PI/2;group.add(ring);const pillar=new THREE.Mesh(new THREE.CylinderGeometry(.12,.12,4.2,10),new THREE.MeshBasicMaterial({color,transparent:true,opacity:.38}));pillar.position.y=1.9;group.add(pillar);const halo=new THREE.Mesh(new THREE.TorusGeometry(2.1,.055,6,32),new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.55}));halo.rotation.x=Math.PI/2;halo.position.y=3.6;group.add(halo);group.position.copy(p).add(V(0,2.4,0));scene.add(group);checkpoints.push({group,done:false,index:i});});
 let savedProgress=0;try{savedProgress=clamp(Number(localStorage.getItem(saveKey)||0),0,checkpoints.length);}catch{}
 checkpoints.forEach((c,i)=>{if(i<savedProgress){c.done=true;c.group.visible=false;}});missionStage=savedProgress;
-function updateMissionHUD(){const done=checkpoints.filter(c=>c.done).length;const total=checkpoints.length;$('#progressBar').style.width=`${done/total*100}%`;$('#missionTitle').textContent=done<total?`${done+1}. ${missionNames[done]}`:'도시 정찰 캠페인 완료';$('#missionText').textContent=done<total?`${missionDescriptions[done]} 진행 ${done}/${total} · 미니맵의 금색 표식을 따라가세요.`:`전체 ${total}개 임무 완료 · 도시를 자유롭게 탐험하세요.`;}
+function updateMissionHUD(){const done=checkpoints.filter(c=>c.done).length;const total=checkpoints.length;$('#progressBar').style.width=`${done/total*100}%`;$('#missionTitle').textContent=done<total?`${done+1}. ${missionNames[done]}`:'도시 정찰 캠페인 완료';$('#missionText').textContent=(done<total?`${missionDescriptions[done]} 진행 ${done}/${total} · 미니맵의 금색 표식을 따라가세요.`:`전체 ${total}개 임무 완료 · 도시를 자유롭게 탐험하세요.`)+(npcQuest?` · ${npcQuest.name} 의뢰: 거인 활동 확인`:'');}
 function districtName(){const x=player.position.x,z=player.position.z;if(Math.abs(x)<38&&Math.abs(z)<38)return '중앙 광장';if(z< -100)return '북부 지구';if(z>100)return '남부 지구';if(x< -100)return '서부 지구';if(x>100)return '동부 지구';return '상업 지구';}
 
 // Collision: capsule-like player footprint, axis-separated sliding and roof landing.
@@ -330,7 +352,7 @@ function startGame(){started=true;$('#startScreen').classList.add('hidden');$('#
 $('#startButton').addEventListener('click',startGame);$('#settingsButton').addEventListener('click',()=>showSettings(false));$('#settingsPauseButton').addEventListener('click',()=>showSettings(true));$('#settingsBack').addEventListener('click',hideSettings);
 $('#resumeButton').addEventListener('click',()=>{setPaused(false);if(!isTouch)canvas.requestPointerLock?.();});$('#pauseTop').addEventListener('click',()=>setPaused(!paused));
 $('#quitButton').addEventListener('click',()=>{setPaused(false);started=false;$('#hud').classList.add('hidden');$('#mobileControls').classList.add('hidden');$('#startScreen').classList.remove('hidden');if(document.pointerLockElement)document.exitPointerLock();});
-$('#resetSave').addEventListener('click',()=>{try{localStorage.removeItem(saveKey);}catch{}checkpoints.forEach(c=>{c.done=false;c.group.visible=true;});missionStage=0;updateMissionHUD();setPaused(false);setToast('저장 데이터가 초기화되었습니다.');});
+$('#resetSave').addEventListener('click',()=>{try{localStorage.removeItem(saveKey);localStorage.removeItem(profileKey);}catch{}profile={level:1,xp:0,statPoints:0,power:1,agility:1,control:1,mastered:[]};checkpoints.forEach(c=>{c.done=false;c.group.visible=true;});missionStage=0;updateMissionHUD();setPaused(false);setToast('저장 데이터가 초기화되었습니다.');});
 function applyWireMode(mode){mobileWireMode=mode;$('#wireMode').value=mode;$('#bothHook').classList.toggle('hidden',mode!=='dual');$('#leftHook').classList.toggle('hidden',mode!=='split');$('#rightHook').classList.toggle('hidden',mode!=='split');}
 applyWireMode(mobileWireMode);$('#wireMode').addEventListener('change',e=>{applyWireMode(e.target.value);try{localStorage.setItem('freedom-mobile-wire-mode',e.target.value);}catch{}setToast(e.target.value==='dual'?'양쪽 와이어 버튼 1개 모드':'좌/우 와이어 버튼 2개 모드');});
 $('#sensitivity').addEventListener('input',e=>{sensitivity=Number(e.target.value);$('#sensitivityValue').textContent=`${sensitivity.toFixed(1)}×`;});
@@ -344,7 +366,7 @@ document.addEventListener('keydown',e=>{
   if(!started||paused)return;
   if(e.code==='Space'&&!e.repeat){if(hooks.some(Boolean)){reelBoostToggle=!reelBoostToggle;setToast(reelBoostToggle?'릴 가속 고정':'릴 가속 해제');}else if(grounded){velocity.y=titanForm?9.2:7.2;grounded=false;}}
   if(e.code==='Escape'){setPaused(!paused);}
-  if(e.code==='KeyQ')releaseAll();if(e.code==='KeyF')doSlash();if(e.code==='KeyT')transform();if(e.code==='ShiftLeft'||e.code==='ShiftRight'||e.code==='KeyE')useSkill();
+  if(e.code==='KeyQ')releaseAll();if(e.code==='KeyG'&&profile.mastered.length){inheritedSkillIndex=(inheritedSkillIndex+1)%profile.mastered.length;setToast(`계승 스킬 변경: ${profile.mastered[inheritedSkillIndex]}`);}if(e.code==='KeyF')doSlash();if(e.code==='KeyT')transform();if(e.code==='KeyE'){if(nearestNPC())interactNPC();else useSkill();}if(e.code==='ShiftLeft'||e.code==='ShiftRight')useSkill();if(e.code==='Digit1')allocateStat('power');if(e.code==='Digit2')allocateStat('agility');if(e.code==='Digit3')allocateStat('control');
 });
 document.addEventListener('keyup',e=>{keys.delete(e.code);});
 canvas.addEventListener('mousedown',e=>{if(!started||paused)return;if(e.button===0)fireHook(0);if(e.button===2)fireHook(1);});canvas.addEventListener('contextmenu',e=>e.preventDefault());
@@ -356,7 +378,7 @@ base.addEventListener('pointerdown',e=>{e.preventDefault();stick.id=e.pointerId;
 canvas.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'||!started||paused||e.clientX<innerWidth*.38)return;lookId=e.pointerId;lastLook={x:e.clientX,y:e.clientY};canvas.setPointerCapture(e.pointerId);});canvas.addEventListener('pointermove',e=>{if(lookId===e.pointerId){look(e.clientX-lastLook.x,e.clientY-lastLook.y);lastLook={x:e.clientX,y:e.clientY};}});function stopLook(e){if(lookId===e.pointerId)lookId=null;}canvas.addEventListener('pointerup',stopLook);canvas.addEventListener('pointercancel',stopLook);
 const bindPress=(id,down,up=()=>{})=>{const el=$(id);el.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();down(e);});el.addEventListener('pointerup',e=>{e.preventDefault();up(e);});el.addEventListener('pointercancel',up);el.addEventListener('lostpointercapture',up);};
 bindPress('#jumpButton',()=>{if(hooks.some(Boolean)){reelBoostToggle=!reelBoostToggle;setToast(reelBoostToggle?'릴 가속 고정':'릴 가속 해제');}else if(grounded){velocity.y=titanForm?9.2:7.2;grounded=false;}});
-bindPress('#bothHook',()=>{fireHook(0);fireHook(1);});bindPress('#leftHook',()=>fireHook(0));bindPress('#rightHook',()=>fireHook(1));bindPress('#releaseHook',releaseAll);bindPress('#slashButton',doSlash);bindPress('#transformButton',transform);bindPress('#skillButton',useSkill);
+bindPress('#bothHook',()=>{fireHook(0);fireHook(1);});bindPress('#leftHook',()=>fireHook(0));bindPress('#rightHook',()=>fireHook(1));bindPress('#releaseHook',releaseAll);bindPress('#slashButton',doSlash);bindPress('#transformButton',transform);bindPress('#skillButton',useSkill);bindPress('#talkButton',interactNPC);
 
 // Audio: lightweight synthesized cues, initialized only after user gesture.
 let audioCtx=null;
@@ -368,6 +390,7 @@ const mapCanvas=$('#miniMap'),mapCtx=mapCanvas.getContext('2d');
 function drawMap(){if(!mapCtx)return;const c=mapCtx,w=c.canvas.width,h=c.canvas.height,scale=w/(WORLD*2);c.clearRect(0,0,w,h);c.fillStyle='#172332';c.fillRect(0,0,w,h);c.strokeStyle='#687681';c.lineWidth=roadWidth*scale;c.beginPath();for(let i=-8;i<=8;i++){const p=w/2+i*spacing*scale;c.moveTo(p,0);c.lineTo(p,h);c.moveTo(0,p);c.lineTo(w,p);}c.stroke();c.fillStyle='#887b69';for(const b of buildings){c.fillRect(w/2+(b.x-b.w/2)*scale,h/2+(b.z-b.d/2)*scale,b.w*scale,b.d*scale);}
   checkpoints.forEach(q=>{if(!q.done){c.fillStyle='#ffd15d';c.beginPath();c.arc(w/2+q.group.position.x*scale,h/2+q.group.position.z*scale,3.5,0,Math.PI*2);c.fill();}});
   titans.forEach(t=>{if(!t.dead){c.fillStyle='#e58b76';c.beginPath();c.arc(w/2+t.group.position.x*scale,h/2+t.group.position.z*scale,2.7,0,Math.PI*2);c.fill();}});
+  npcs.forEach(n=>{c.fillStyle='#7ee0bd';c.beginPath();c.arc(w/2+n.group.position.x*scale,h/2+n.group.position.z*scale,2.4,0,Math.PI*2);c.fill();});
   c.save();c.translate(w/2+player.position.x*scale,h/2+player.position.z*scale);c.rotate(-yaw);c.fillStyle='#8bdcff';c.beginPath();c.moveTo(0,-6);c.lineTo(4,5);c.lineTo(-4,5);c.closePath();c.fill();c.restore();
 }
 
@@ -375,19 +398,23 @@ function drawMap(){if(!mapCtx)return;const c=mapCtx,w=c.canvas.width,h=c.canvas.
 function updateTitans(dt){
   for(const t of titans){
     const toPlayer=V(player.position.x-t.group.position.x,0,player.position.z-t.group.position.z);const dist=toPlayer.length();
-    if(t.hp<=0&&!t.dead){t.dead=true;t.state='defeated';t.fall=0;}
-    if(!t.dead&&t.stun>0){t.stun=Math.max(0,t.stun-dt);t.state='stunned';}
-    else if(!t.dead&&dist<56){t.state=dist<8?'attack':'chase';}
-    else if(!t.dead){t.state='patrol';}
-    if(t.state==='chase'||t.state==='attack'){
-      const dir=toPlayer.normalize();const targetYaw=Math.atan2(dir.x,dir.z)+Math.PI;t.group.rotation.y=THREE.MathUtils.dampAngle?THREE.MathUtils.dampAngle(t.group.rotation.y,targetYaw,5,dt):t.group.rotation.y+(THREE.MathUtils.euclideanModulo(targetYaw-t.group.rotation.y+Math.PI,Math.PI*2)-Math.PI)*Math.min(1,dt*5);
-      if(t.state==='chase'){t.group.position.addScaledVector(dir,dt*(t.scale>1.15?2.0:1.55));t.walk+=dt*3.2;}
-      else {t.attackTimer-=dt;t.walk+=dt*.65;if(t.attackTimer<=0){t.attackTimer=2.8;if(dist<9&&invuln<=0){health=Math.max(0,health-(titanForm?8:14));sound(85,.2,'triangle',.04);invuln=1.15;setToast('거인의 공격을 받았습니다!');if(health<=0){health=55;player.position.set(0,EYE,4);velocity.set(0,0,0);releaseAll();setToast('재정비 지점으로 이동했습니다.');}}}}
-    }else if(t.state==='patrol'){t.walk+=dt*.7;t.group.position.x=t.baseX+Math.sin(elapsed*.22+t.phase)*2.2;t.group.position.z=t.baseZ+Math.cos(elapsed*.18+t.phase)*2.2;t.group.rotation.y=Math.sin(elapsed*.3+t.phase)*.12;}
-    else if(t.state==='stunned'){t.walk+=dt*.25;}
+    if(t.hp<=0&&!t.dead){t.dead=true;t.state='defeated';t.fall=0;titanKills++;awardXP(35);if(!profile.mastered.length){const skill=['shock','roar','dash'][t.kind%3];profile.mastered.push(skill);saveProfile();setToast(`거인 능력 계승: ${skill==='roar'?'포효':skill==='dash'?'돌진':'충격파'} 스킬 해금!`);}else if(titanKills%3===0){const skill=['shock','roar','dash'][t.kind%3];if(!profile.mastered.includes(skill)){profile.mastered.push(skill);saveProfile();setToast('새로운 거인 계승 능력을 해금했습니다!');}}}
+    if(!t.dead){
+      if(t.stun>0){t.stun=Math.max(0,t.stun-dt);t.state='stunned';}
+      else if(t.state==='windup'){
+        t.windup-=dt;t.walk+=dt*.25;
+        if(t.windup<=0){t.state='attack';t.attackTimer=.42;if(dist<11&&invuln<=0){health=Math.max(0,health-(titanForm?7:13));sound(82,.2,'triangle',.035);invuln=1.05;setToast('거인의 공격을 피하거나 거리를 벌리세요.');if(health<=0){health=55;player.position.set(0,EYE,4);velocity.set(0,0,0);releaseAll();setToast('재정비 지점으로 이동했습니다.');}}}
+      }else if(t.state==='attack'){
+        t.attackTimer-=dt;if(t.attackTimer<=0){t.state=dist<56?'chase':'patrol';t.attackTimer=2.6;}t.walk+=dt*.35;
+      }else if(dist<58){
+        const dir=toPlayer.clone().normalize();const targetYaw=Math.atan2(dir.x,dir.z)+Math.PI;const diff=THREE.MathUtils.euclideanModulo(targetYaw-t.group.rotation.y+Math.PI,Math.PI*2)-Math.PI;t.group.rotation.y+=diff*Math.min(1,dt*4.8);
+        if(dist<10){t.state='windup';t.windup=.72;t.walk+=dt*.3;}
+        else {t.state='chase';const speed=t.scale>1.15?2.25:1.8;const nx=t.group.position.x+dir.x*dt*speed,nz=t.group.position.z+dir.z*dt*speed;let blocked=false;for(const b of blockers){if(nx>b.x-b.hw-1.5&&nx<b.x+b.hw+1.5&&nz>b.z-b.hd-1.5&&nz<b.z+b.hd+1.5){blocked=true;break;}}if(!blocked)t.group.position.set(nx,0,nz);else t.group.rotation.y+=Math.sin(elapsed+t.phase)*dt*1.7;t.walk+=dt*3.5;}
+      }else{t.state='patrol';t.walk+=dt*.7;t.group.position.x=t.baseX+Math.sin(elapsed*.22+t.phase)*2.2;t.group.position.z=t.baseZ+Math.cos(elapsed*.18+t.phase)*2.2;t.group.rotation.y=Math.sin(elapsed*.3+t.phase)*.12;}
+    }
     const stride=Math.sin(t.walk)*.43*(t.state==='chase'?1:.35),counter=Math.sin(t.walk+Math.PI)*.43;
     t.legs.forEach(({rig,side})=>{rig.rotation.x=stride*side;rig.userData.knee.rotation.x=Math.max(0,-stride*side)*.7;});
-    t.arms.forEach(({rig,side})=>{const wind=t.state==='attack'?Math.max(0,Math.sin((2.8-t.attackTimer)*2))*-.8:0;rig.rotation.x=counter*side*.55+wind;rig.rotation.z=side*(.06+Math.max(0,Math.sin(t.walk+side))*.08);rig.userData.elbow.rotation.x=-.15+Math.max(0,stride*side)*.3;});
+    t.arms.forEach(({rig,side})=>{const wind=t.state==='windup'?-1.0:t.state==='attack'?.48:0;rig.rotation.x=counter*side*.55+wind;rig.rotation.z=side*(.06+Math.max(0,Math.sin(t.walk+side))*.08);rig.userData.elbow.rotation.x=-.15+Math.max(0,stride*side)*.3;});
     t.torso.rotation.z=Math.sin(t.walk*2)*.018;t.headRig.rotation.x=Math.sin(elapsed*.9+t.phase)*.025;
     if(t.state==='stunned')t.group.rotation.z=Math.sin(elapsed*18)*.035;else t.group.rotation.z=damp(t.group.rotation.z,0,4,dt);
     if(t.dead){t.fall=Math.min(1,t.fall+dt*.5);t.group.rotation.x=-t.fall*.9;t.group.position.y=-t.fall*.5;}
@@ -401,11 +428,11 @@ function updatePlayer(dt){
   const speed=(titanForm?9.3:7.4)*(dashTime>0?1.65:1);const sn=Math.sin(yaw),cs=Math.cos(yaw);
   const wishX=(input.x*cs-input.z*sn)*speed,wishZ=(-input.x*sn-input.z*cs)*speed;
   const hasHooks=hooks.some(Boolean)&&!titanForm;
-  if(hasHooks){for(const h of hooks){if(!h)continue;if((reelHeld||reelBoostToggle||h.autoReel)&&gas>0){const boosted=reelHeld||reelBoostToggle;h.ropeLength=Math.max(4.2,h.ropeLength-(boosted?24:18)*dt);gas=Math.max(0,gas-(boosted?6.2:4.8)*dt);if(h.ropeLength<=4.25||h.age>1.8)h.autoReel=false;}}}
-  const accel=hasHooks?3.2:24;velocity.x=damp(velocity.x,wishX,accel,dt);velocity.z=damp(velocity.z,wishZ,accel,dt);
+  if(hasHooks){for(const h of hooks){if(!h)continue;if((reelHeld||reelBoostToggle||h.autoReel)&&gas>0){const boosted=reelHeld||reelBoostToggle;h.ropeLength=Math.max(4.2,h.ropeLength-(boosted?27+profile.control:20+profile.control*.6)*dt);gas=Math.max(0,gas-(boosted?6.2:4.8)*dt);if(h.ropeLength<=4.25)h.autoReel=false;}}}
+  const accel=hasHooks?4.8+profile.control*.35:24+profile.agility*.55;velocity.x=damp(velocity.x,wishX,accel,dt);velocity.z=damp(velocity.z,wishZ,accel,dt);
   if(!hasHooks&&input.lengthSq()<.01){velocity.x=damp(velocity.x,0,9,dt);velocity.z=damp(velocity.z,0,9,dt);}
   // Enforce rope length after input acceleration so outward radial velocity cannot accumulate.
-  if(hasHooks){for(const h of hooks){if(!h)continue;const anchorPlayer=V(player.position.x,player.position.y-.2,player.position.z);const rope=anchorPlayer.clone().sub(h.point);const distance=rope.length();if(distance>h.ropeLength){const n=rope.normalize();const excess=distance-h.ropeLength;player.position.addScaledVector(n,-Math.min(excess,.9));const radial=velocity.dot(n);if(radial>0)velocity.addScaledVector(n,-radial);const tension=Math.min(58,excess*26);velocity.addScaledVector(n,-tension*dt);}if(distance>170)releaseAll();}}
+  if(hasHooks){for(const h of hooks){if(!h)continue;const anchorPlayer=V(player.position.x,player.position.y-.2,player.position.z);const anchor=h.object?.localToWorld&&h.localPoint?h.object.localToWorld(h.localPoint.clone()):h.point;const rope=anchorPlayer.clone().sub(anchor);const distance=rope.length();if(distance>h.ropeLength){const n=rope.normalize();const excess=distance-h.ropeLength;player.position.addScaledVector(n,-Math.min(excess,.9));const radial=velocity.dot(n);if(radial>0)velocity.addScaledVector(n,-radial);const tension=Math.min(66+profile.control,excess*(27+profile.control*.4));velocity.addScaledVector(n,-tension*dt);}if(distance>170)releaseAll();}}
   velocity.y-= (titanForm?17:19)*dt;
   if((reelHeld||reelBoostToggle)&&hasHooks&&gas>0){velocity.y+=17*dt;}else if(hasHooks&&gas>0&&hooks.some(h=>h&&h.autoReel)){velocity.y+=8.2*dt;}
   reelSpools.forEach((spool,i)=>{if(hooks[i])spool.rotation.x+=dt*((reelHeld||reelBoostToggle)?38:22);});
@@ -431,11 +458,12 @@ function updatePlayer(dt){
   if(toastTimer>0){toastTimer-=dt;if(toastTimer<=0)$('#toast').classList.add('hidden');}
   // Mission checkpoint triggers.
   for(const c of checkpoints){if(!c.done&&player.position.distanceTo(V(c.group.position.x,player.position.y,c.group.position.z))<7.5){c.done=true;c.group.visible=false;missionStage++;try{localStorage.setItem(saveKey,String(missionStage));}catch{}updateMissionHUD();setToast(`정찰 임무 ${missionStage}/${checkpoints.length} 확인 완료!`);if(missionStage===checkpoints.length){$('#completeToast').textContent=`${checkpoints.length}개 도시 정찰 임무 완료!`;$('#completeToast').classList.remove('hidden');setTimeout(()=>$('#completeToast').classList.add('hidden'),3200);}}}
-  $('#districtLabel').textContent=districtName();updateWireLabel();
+  $('#districtLabel').textContent=districtName();const near=nearestNPC();if(near&&toastTimer<=0)setToast(`${near.name} · E/스킬 버튼으로 대화`,.8);updateWireLabel();
 }
 
 function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.04);elapsed+=dt;
   for(const c of checkpoints){if(!c.done){const pulse=1+Math.sin(elapsed*2.4+c.index*.37)*.075;c.group.children[0].scale.setScalar(pulse);c.group.children[2].rotation.z=elapsed*.32;}}
+  for(const n of npcs){n.marker.position.y=2.55+Math.sin(elapsed*2.2+n.phase)*.12;n.marker.rotation.y=elapsed*.8;n.marker.material.color.setHex(n.questState==='active'?0x78d8ff:n.questState==='done'?0x76d69a:0xffd36b);}
   const dustAttr=dustGeo.attributes.position;for(let i=0;i<dustCount;i++){dustAttr.array[i*3+1]=dustBaseY[i]+Math.sin(elapsed*.42+dustPhase[i])*.55;dustAttr.array[i*3]+=Math.sin(elapsed*.2+dustPhase[i])*.12;}dustAttr.needsUpdate=true;
   if(started&&!paused){updatePlayer(dt);updateTitans(dt);updateCables(dt);if(elapsed-stepTimer>.2){drawMap();refreshHUD();stepTimer=elapsed;}}
   renderer.render(scene,camera);
@@ -445,6 +473,7 @@ function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDel
 function onResize(){camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,qualitySettings[quality].pixel));}
 window.addEventListener('resize',onResize);window.addEventListener('blur',()=>{keys.clear();reelHeld=false;reelBoostToggle=false;if(locked&&started)setPaused(true);});
 $('#quality').value=quality;applyQuality(quality);updateMissionHUD();refreshHUD();
+$('#statPower').addEventListener('click',()=>allocateStat('power'));$('#statAgility').addEventListener('click',()=>allocateStat('agility'));$('#statControl').addEventListener('click',()=>allocateStat('control'));
 $('#loadingBar').style.width='100%';$('#loadingText').textContent='도시 준비 완료';
 setTimeout(()=>{$('#loading').classList.add('hidden');$('#startScreen').classList.remove('hidden');},260);
 animate();

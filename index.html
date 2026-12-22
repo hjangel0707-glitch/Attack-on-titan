@@ -9,14 +9,14 @@
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icon.svg" type="image/svg+xml">
   <meta name="description" content="FREEDOM Open City - first-person ODM action prototype">
-  <title>FREEDOM — Open City v2.2</title>
+  <title>FREEDOM — Open City v3.0</title>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
   <canvas id="game" aria-label="3D game"></canvas>
   <div id="loading" class="overlay"><div class="loading-card"><div class="brand-mark">FREEDOM</div><div class="loading-track"><i id="loadingBar"></i></div><p id="loadingText">도시를 준비하는 중...</p></div></div>
   <header id="hud" class="hidden">
-    <div class="brand">FREEDOM <small>OPEN CITY · V2.2</small></div>
+    <div class="brand">FREEDOM <small>OPEN CITY · V3.0</small></div>
     <section id="missionBox" class="glass"><div class="eyebrow">현재 임무</div><b id="missionTitle">도시 정찰</b><span id="missionText">정찰 지점을 확인하세요.</span><div class="progress"><i id="progressBar"></i></div></section>
     <section id="statusPanel" class="glass"><span id="districtLabel">중앙 지구</span><span id="wireLabel">와이어 대기</span></section>
     <section id="abilityHud" class="glass">
@@ -24,7 +24,7 @@
       <div class="meter-row"><span>체력</span><div class="meter"><i id="healthBar"></i></div><b id="healthText">100</b></div>
       <div class="meter-row"><span>가스</span><div class="meter"><i id="gasBar"></i></div><b id="gasText">100</b></div>
       <div class="meter-row"><span>블레이드</span><div class="meter"><i id="bladeBar"></i></div><b id="bladeText">100</b></div>
-      <div class="skill-line"><span id="skillLabel">스킬 준비</span><span id="cooldownLabel">Q 와이어 해제</span></div>
+      <div class="skill-line"><span id="skillLabel">스킬 준비</span><span id="cooldownLabel">Q 와이어 해제</span></div><div id="progressionLabel" class="progression-label">Lv.1 · 힘 1 · 민첩 1 · 제어 1 · 포인트 0</div>
     </section>
     <canvas id="miniMap" width="160" height="160" aria-label="미니맵"></canvas>
     <div id="crosshair"><i></i><b></b><em></em></div>
@@ -44,7 +44,7 @@
       <button id="releaseHook" class="action release">해제</button>
       <button id="slashButton" class="action slash">베기</button>
       <button id="transformButton" class="action titan">거인화</button>
-      <button id="skillButton" class="action skill">스킬</button>
+      <button id="skillButton" class="action skill">스킬</button><button id="talkButton" class="action talk">대화</button>
     </div>
   </div>
 
@@ -52,7 +52,7 @@
     <div class="panel start-panel">
       <div class="eyebrow">OPEN CITY ACTION ADVENTURE · V2.2</div>
       <h1>FREEDOM</h1>
-      <p class="lead">20개 정찰 임무가 기다리는 거대한 성벽 도시를 탐험하고, 와이어로 지붕 사이를 빠르게 누비세요.</p>
+      <p class="lead">확장된 거인 AI와 계승 능력, NPC 의뢰가 기다리는 거대한 성벽 도시를 탐험하고, 와이어로 지붕 사이를 빠르게 누비세요.</p>
       <div class="feature-grid">
         <div><b>01 / 도시</b><span>구역별 건축물 · 골목 · 광장</span></div>
         <div><b>02 / ODM</b><span>쌍와이어 · 릴 · 장력 · 공중 관성</span></div>
@@ -61,7 +61,7 @@
       </div>
       <button id="startButton" class="primary">게임 시작</button>
       <button id="settingsButton" class="secondary">설정</button>
-      <p class="controls-copy"><b>Windows</b> WASD 이동 · 마우스 시점 · 좌/우 클릭 와이어 · Space 점프/릴 · F 베기 · T 거인화 · Shift 대시 · Q 해제<br><b>Android</b> 왼쪽 조이스틱 · 오른쪽 화면 드래그 · 액션 버튼</p>
+      <p class="controls-copy"><b>Windows</b> WASD 이동 · 마우스 시점 · 좌/우 클릭 와이어 · Space 점프/릴 · F 베기 · T 거인화 · Shift 대시 · Q 해제 · E NPC 대화/스킬 · 1/2/3 능력치<br><b>Android</b> 왼쪽 조이스틱 · 오른쪽 화면 드래그 · 액션 버튼</p>
       <p class="fine-print">브라우저 프로토타입 · Three.js CDN을 사용하므로 인터넷 연결이 필요합니다.</p>
     </div>
   </main>
@@ -84,7 +84,7 @@
       <label class="setting-row">시야각 <output id="fovValue">76°</output><input id="fov" type="range" min="60" max="100" step="1" value="76"></label>
       <label class="setting-row">그래픽 품질 <select id="quality"><option value="high">높음</option><option value="medium" selected>보통</option><option value="low">낮음 (모바일 권장)</option></select></label>
       <label class="setting-row">모바일 와이어 배치 <select id="wireMode"><option value="dual">버튼 1개 · 양쪽 와이어 동시</option><option value="split" selected>버튼 2개 · 좌/우 개별 와이어</option></select></label>
-      <p class="setting-hint">버튼 1개는 양쪽 와이어를 동시에 발사합니다. 버튼 2개는 왼쪽 와이어를 화면 왼쪽, 오른쪽 와이어를 화면 오른쪽에 배치합니다. 와이어가 고정되면 자동으로 당기며, Space 또는 상승 버튼을 한 번 눌러 릴 가속을 켜고 다시 눌러 끌 수 있습니다.</p>
+      <div class="stat-upgrades"><b>능력치 투자</b><span>남은 포인트는 HUD에서 확인하세요.</span><button id="statPower">1 · 힘 올리기</button><button id="statAgility">2 · 민첩 올리기</button><button id="statControl">3 · 기동 제어 올리기</button></div><p class="setting-hint">버튼 1개는 양쪽 와이어를 동시에 발사합니다. 버튼 2개는 왼쪽 와이어를 화면 왼쪽, 오른쪽 와이어를 화면 오른쪽에 배치합니다. 와이어가 고정되면 자동으로 당기며, Space 또는 상승 버튼을 한 번 눌러 릴 가속을 켜고 다시 눌러 끌 수 있습니다.</p>
       <button id="settingsBack" class="primary">돌아가기</button>
     </div>
   </main>

@@ -1,4 +1,4 @@
-# FREEDOM — OPEN CITY v2.2
+# FREEDOM — OPEN CITY v3.0
 
 대규모 성벽 도시를 배경으로 한 1인칭 액션 어드벤처 브라우저 프로토타입입니다. 기존 상용 게임의 코드·모델·텍스처를 복제하지 않고, 독자적인 절차 생성 도시와 오리지널 3D 형태를 사용합니다. 액션 표현은 비고어 스타일입니다.
 
@@ -18,6 +18,9 @@
 - `Q`: 모든 와이어 해제
 - `F`: 블레이드 액션
 - `T`: 인간 / 거인 모드 전환
+- `E`: 가까운 NPC와 대화, NPC가 없으면 현재 모드 스킬 사용
+- `G`: 해금한 거인 계승 스킬 전환
+- `1` / `2` / `3`: 힘 / 민첩 / 기동 제어 능력치 포인트 투자
 - `Shift` 또는 `E`: 인간 모드 고속 부스트 / 거인 모드 충격파
 - `Esc`: 일시정지
 
@@ -29,7 +32,7 @@
 - 좌측 / 우측 와이어, 해제, 베기, 거인화, 스킬 버튼
 - 세로 화면보다 가로 화면을 권장합니다.
 
-## v2.2 기반 기능
+## v3.0 기반 기능
 
 ### 월드와 그래픽
 - 고정 시드 기반 16×16 블록 도시 생성 (새로고침해도 거리 배치가 유지됨)
@@ -86,25 +89,35 @@
 - [ ] Android 가로 화면에서 HUD와 터치 버튼이 겹치지 않는지 확인
 
 
-## v2.1 시작 오류 수정 (v2.2에도 유지)
+## v2.1 시작 오류 수정 (v3.0에도 유지)
 - Three.js 로딩을 jsDelivr → unpkg → esm.sh 순서로 시도합니다.
 - 각 CDN 로딩에 제한 시간을 두고, 실패 시 남색 로딩 화면에 구체적인 오류를 표시합니다.
 - 서비스 워커 캐시 이름을 변경해 이전 v2 캐시가 새 파일을 가리는 문제를 방지합니다.
 - CDN 중 하나라도 접근 가능해야 실행됩니다. 모든 CDN이 차단된 환경에서는 오프라인 실행을 지원하지 않습니다.
 
 
-## v2.1 이전 변경 사항 (v2.2에 통합)
+## v2.1 이전 변경 사항 (v3.0에 통합)
 - Mobile ODM layout setting: one dual-wire button or separate left/right wire buttons.
 - Each attached cable begins automatic reel-in immediately for 1.8 seconds; tap Space or the mobile rise button to toggle boosted reel-in.
-- Expanded the city reconnaissance campaign from 3 to 12 checkpoints in v2.1; v2.2 expands it further to 20 checkpoints.
+- Expanded the city reconnaissance campaign from 3 to 12 checkpoints in v2.1; v3.0 expands it further to 20 checkpoints.
 - Added clearer checkpoint rings and responsive touch-button styling.
 
 
-## v2.2 대규모 업데이트
+## v3.0 대규모 업데이트
 - 정찰 캠페인을 12개에서 20개 체크포인트로 확장하고 저장 진행률과 완료 메시지를 20개 기준으로 맞춤.
 - 체크포인트 링에 미세한 펄스와 회전 효과 추가.
 - 햇빛에 반응하는 미세한 공중 먼지 입자를 배치해 도시 공간감 강화.
 - 와이어 고정 직후 자동 견인을 더 빠르고 오래 유지하도록 조정.
 - Space / 모바일 상승 버튼을 한 번 눌러 릴 가속을 켜고 다시 눌러 끄는 토글 방식으로 변경.
 - 좌우 와이어 버튼 배치와 모바일 안내 문구 명확화.
-- 서비스 워커 캐시 버전을 v2.2로 갱신.
+- 서비스 워커 캐시 버전을 v3.0로 갱신.
+
+
+## FREEDOM v3.0 update
+- Expanded ODM anchor detection to building instances, solid structures, walls and titan body meshes, with a 235-unit reach and automatic reel-in.
+- Added local-space anchors for moving titan targets and smoother cable tracking.
+- Added titan wind-up attack state, pursuit obstacle checks, multiple titan variants and defeat progression.
+- Added friendly dispatch NPCs with repeatable field assignments, XP, levels and stat points.
+- Added inherited titan skills (shock, roar, dash), skill cycling with G, and stat allocation using 1/2/3 or the Settings panel.
+- Save data is stored locally in the browser; no server account is required.
+- Original procedural art direction; no extracted anime/game assets are included.
