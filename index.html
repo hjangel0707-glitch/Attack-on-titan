@@ -9,14 +9,14 @@
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icon.svg" type="image/svg+xml">
   <meta name="description" content="FREEDOM Open City - first-person ODM action prototype">
-  <title>FREEDOM — Open City v2.1</title>
+  <title>FREEDOM — Open City v2.2</title>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
   <canvas id="game" aria-label="3D game"></canvas>
   <div id="loading" class="overlay"><div class="loading-card"><div class="brand-mark">FREEDOM</div><div class="loading-track"><i id="loadingBar"></i></div><p id="loadingText">도시를 준비하는 중...</p></div></div>
   <header id="hud" class="hidden">
-    <div class="brand">FREEDOM <small>OPEN CITY · V2.1</small></div>
+    <div class="brand">FREEDOM <small>OPEN CITY · V2.2</small></div>
     <section id="missionBox" class="glass"><div class="eyebrow">현재 임무</div><b id="missionTitle">도시 정찰</b><span id="missionText">정찰 지점을 확인하세요.</span><div class="progress"><i id="progressBar"></i></div></section>
     <section id="statusPanel" class="glass"><span id="districtLabel">중앙 지구</span><span id="wireLabel">와이어 대기</span></section>
     <section id="abilityHud" class="glass">
@@ -37,7 +37,7 @@
     <div id="stickBase"><div id="stickKnob"></div></div>
     <div id="lookHelp">오른쪽 영역 드래그<br>시점 회전</div>
     <div class="mobile-actions">
-      <button id="jumpButton" class="action jump">상승<br><small>릴 감기</small></button>
+      <button id="jumpButton" class="action jump">상승<br><small>릴 가속</small></button>
       <button id="bothHook" class="action hook both-hook">양쪽<br>와이어</button>
       <button id="leftHook" class="action hook hook-left">좌측<br>와이어</button>
       <button id="rightHook" class="action hook hook-right">우측<br>와이어</button>
@@ -50,9 +50,9 @@
 
   <main id="startScreen" class="screen">
     <div class="panel start-panel">
-      <div class="eyebrow">OPEN CITY ACTION ADVENTURE · V2.1</div>
+      <div class="eyebrow">OPEN CITY ACTION ADVENTURE · V2.2</div>
       <h1>FREEDOM</h1>
-      <p class="lead">성벽 안의 거대한 도시를 탐험하고, 와이어를 연결해 지붕 사이를 누비세요.</p>
+      <p class="lead">20개 정찰 임무가 기다리는 거대한 성벽 도시를 탐험하고, 와이어로 지붕 사이를 빠르게 누비세요.</p>
       <div class="feature-grid">
         <div><b>01 / 도시</b><span>구역별 건축물 · 골목 · 광장</span></div>
         <div><b>02 / ODM</b><span>쌍와이어 · 릴 · 장력 · 공중 관성</span></div>
@@ -83,8 +83,8 @@
       <label class="setting-row">마우스 감도 <output id="sensitivityValue">1.0×</output><input id="sensitivity" type="range" min="0.4" max="2.0" step="0.1" value="1"></label>
       <label class="setting-row">시야각 <output id="fovValue">76°</output><input id="fov" type="range" min="60" max="100" step="1" value="76"></label>
       <label class="setting-row">그래픽 품질 <select id="quality"><option value="high">높음</option><option value="medium" selected>보통</option><option value="low">낮음 (모바일 권장)</option></select></label>
-      <label class="setting-row">모바일 와이어 버튼 <select id="wireMode"><option value="dual">버튼 1개 · 양쪽 와이어 동시</option><option value="split" selected>버튼 2개 · 좌/우 개별 와이어</option></select></label>
-      <p class="setting-hint">버튼 1개는 양쪽 와이어를 동시에 발사합니다. 버튼 2개는 왼쪽 화면에 왼쪽 와이어, 오른쪽 화면에 오른쪽 와이어가 표시됩니다.</p>
+      <label class="setting-row">모바일 와이어 배치 <select id="wireMode"><option value="dual">버튼 1개 · 양쪽 와이어 동시</option><option value="split" selected>버튼 2개 · 좌/우 개별 와이어</option></select></label>
+      <p class="setting-hint">버튼 1개는 양쪽 와이어를 동시에 발사합니다. 버튼 2개는 왼쪽 와이어를 화면 왼쪽, 오른쪽 와이어를 화면 오른쪽에 배치합니다. 와이어가 고정되면 자동으로 당기며, Space 또는 상승 버튼을 한 번 눌러 릴 가속을 켜고 다시 눌러 끌 수 있습니다.</p>
       <button id="settingsBack" class="primary">돌아가기</button>
     </div>
   </main>

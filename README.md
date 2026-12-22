@@ -1,4 +1,4 @@
-# FREEDOM — OPEN CITY v2.1
+# FREEDOM — OPEN CITY v2.2
 
 대규모 성벽 도시를 배경으로 한 1인칭 액션 어드벤처 브라우저 프로토타입입니다. 기존 상용 게임의 코드·모델·텍스처를 복제하지 않고, 독자적인 절차 생성 도시와 오리지널 3D 형태를 사용합니다. 액션 표현은 비고어 스타일입니다.
 
@@ -14,7 +14,7 @@
 - `W A S D` / 방향키: 이동
 - 마우스: 시점 회전 (게임 화면을 클릭해 마우스 포인터 잠금)
 - 마우스 왼쪽 / 오른쪽 클릭: 좌측 / 우측 와이어 발사
-- `Space` 누르고 있기: 와이어 릴 감기 및 상승, 와이어 미연결 시 점프
+- `Space` 한 번 누르기: 와이어 연결 중 릴 가속 켜기/끄기, 와이어 미연결 시 점프
 - `Q`: 모든 와이어 해제
 - `F`: 블레이드 액션
 - `T`: 인간 / 거인 모드 전환
@@ -25,11 +25,11 @@
 
 - 왼쪽 가상 조이스틱: 이동
 - 화면 오른쪽 빈 영역 드래그: 시점 회전
-- 점프/상승 버튼: 점프 또는 와이어 릴 감기 (누르고 있기)
+- 점프/상승 버튼: 점프 또는 와이어 릴 가속 켜기/끄기 (한 번 누르기)
 - 좌측 / 우측 와이어, 해제, 베기, 거인화, 스킬 버튼
 - 세로 화면보다 가로 화면을 권장합니다.
 
-## v2.1 대규모 개편
+## v2.2 기반 기능
 
 ### 월드와 그래픽
 - 고정 시드 기반 16×16 블록 도시 생성 (새로고침해도 거리 배치가 유지됨)
@@ -49,7 +49,7 @@
 ### 입체기동 장치
 - 좌우 독립 와이어, 건물 표면 앵커, 케이블 본체와 빛나는 심선
 - 앵커 방향과 케이블 길이에 따른 3차원 장력
-- Space / 모바일 상승 버튼을 누르고 있으면 릴 감기 및 가스 소모
+- 와이어 고정 직후 1.8초 자동 견인, Space / 모바일 상승 버튼 한 번으로 릴 가속 토글
 - 한쪽 와이어 연결 시 해당 방향으로 카메라와 장비가 기울어짐
 - 와이어 해제 후 관성 유지, 릴 스풀 회전과 발사 효과음
 
@@ -61,7 +61,7 @@
 - 체력과 피격 후 재정비 지점 복귀
 
 ### 임무와 UI
-- 정찰 지점 3개, 진행률과 브라우저 로컬 저장
+- 정찰 지점 20개, 진행률과 브라우저 로컬 저장
 - 플레이어·거인·목표를 표시하는 미니맵
 - 체력·가스·블레이드·모드·와이어 상태 HUD
 - 시작 화면, 일시정지, 설정(감도·FOV·그래픽 품질)
@@ -86,15 +86,25 @@
 - [ ] Android 가로 화면에서 HUD와 터치 버튼이 겹치지 않는지 확인
 
 
-## v2.1 시작 오류 수정
+## v2.1 시작 오류 수정 (v2.2에도 유지)
 - Three.js 로딩을 jsDelivr → unpkg → esm.sh 순서로 시도합니다.
 - 각 CDN 로딩에 제한 시간을 두고, 실패 시 남색 로딩 화면에 구체적인 오류를 표시합니다.
 - 서비스 워커 캐시 이름을 변경해 이전 v2 캐시가 새 파일을 가리는 문제를 방지합니다.
 - CDN 중 하나라도 접근 가능해야 실행됩니다. 모든 CDN이 차단된 환경에서는 오프라인 실행을 지원하지 않습니다.
 
 
-## v2.1 update
+## v2.1 이전 변경 사항 (v2.2에 통합)
 - Mobile ODM layout setting: one dual-wire button or separate left/right wire buttons.
-- Each attached cable begins a short automatic reel-in immediately; hold the rise/reel control for continued pull.
-- Expanded the city reconnaissance campaign from 3 to 12 checkpoints, with individual stage names and persistent progress.
+- Each attached cable begins automatic reel-in immediately for 1.8 seconds; tap Space or the mobile rise button to toggle boosted reel-in.
+- Expanded the city reconnaissance campaign from 3 to 12 checkpoints in v2.1; v2.2 expands it further to 20 checkpoints.
 - Added clearer checkpoint rings and responsive touch-button styling.
+
+
+## v2.2 대규모 업데이트
+- 정찰 캠페인을 12개에서 20개 체크포인트로 확장하고 저장 진행률과 완료 메시지를 20개 기준으로 맞춤.
+- 체크포인트 링에 미세한 펄스와 회전 효과 추가.
+- 햇빛에 반응하는 미세한 공중 먼지 입자를 배치해 도시 공간감 강화.
+- 와이어 고정 직후 자동 견인을 더 빠르고 오래 유지하도록 조정.
+- Space / 모바일 상승 버튼을 한 번 눌러 릴 가속을 켜고 다시 눌러 끄는 토글 방식으로 변경.
+- 좌우 와이어 버튼 배치와 모바일 안내 문구 명확화.
+- 서비스 워커 캐시 버전을 v2.2로 갱신.
