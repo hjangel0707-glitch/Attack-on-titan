@@ -1,4 +1,4 @@
-# FREEDOM Open City v3.6
+# FREEDOM Open City v3.7
 
 ## v3.3 변경 사항
 - 9대 거인 선택 목록과 유형별 고유 능력/쿨타임/범위/속도/피해 계수 추가
@@ -18,7 +18,7 @@ WASD 이동, 마우스 시점, 마우스 좌/우 클릭 와이어, Space 점프/
 이 버전은 브라우저 프로토타입입니다. 캐릭터 모델과 애니메이션은 독자적인 단순화 모델이며 원작의 시각 자료를 그대로 복제하지 않습니다. 실제 브라우저/Android 기기 플레이 테스트는 별도로 필요합니다.
 
 
-## v3.6 updates
+## v3.7 updates
 - Titan mode now switches to a third-person camera and uses an articulated titan avatar.
 - Titan combat: left click = quick attack, right click = heavy attack; keyboard 1–4 = four distinct skills.
 - Mobile UI includes quick/heavy attacks and four skill buttons.
@@ -26,14 +26,14 @@ WASD 이동, 마우스 시점, 마우스 좌/우 클릭 와이어, Space 점프/
 - Camera banking is now tether-only, so A/D strafing on foot does not shake/roll the view.
 
 
-### v3.6 visual update
+### v3.7 visual update
 - Titan third-person camera moved closer and slightly above the head.
 - Player titan avatar scale and ground offset corrected to align feet with the floor.
 - Added original hair silhouettes, facial glow variation and torso muscle definition.
 - Added distinct light/heavy/skill attack motion, human blade swing motion, and timed blue hardening arm overlays.
 
 
-## v3.6 titan abilities
+## v3.7 titan abilities
 - Attack: 거인의 강타 / 돌진 격투 / 경질화(같은 키로 해제) / 진격의 포효
 - Colossal: 초고온 증기 / 거대 발구르기 / 증기 방출 / 초대형 폭발(변신 시에도 발동)
 - Armored: 장갑 돌진 / 경질화 돌격 / 철벽 방어 / 파괴의 박치기
