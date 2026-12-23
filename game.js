@@ -1,4 +1,4 @@
-// FREEDOM v3.2 — campaign/free modes, selectable titan inheritance and expanded transformation systems.
+// FREEDOM v3.3 — campaign/free modes, selectable titan inheritance and expanded transformation systems.
 // GitHub Pages can serve this file from a subpath; all local assets use relative URLs.
 async function loadThree() {
   const sources = [
@@ -67,17 +67,22 @@ let sensitivity=1, toastTimer=0, stepTimer=0, footstepTimer=0, elapsed=0, missio
 const EYE=1.68, BODY_RADIUS=.43, WORLD=255;
 const saveKey='freedom-open-city-v30-save';
 let strength=1, agility=1, titanMastery=0, inheritedTrait='없음', npcMissionCount=0;
-let gameMode='story', selectedTitan='assault', inheritedTitan='';
+let gameMode='story', selectedTitan='attack', inheritedTitan='';
 const titanProfiles={
- assault:{name:'돌격형',height:13.5,scale:1.0,speed:9.3,damage:1.0,trait:'돌격 계승',desc:'평균적인 크기와 공격력. 균형 잡힌 전투형.'},
- armored:{name:'장갑형',height:18,scale:1.25,speed:7.2,damage:1.35,trait:'장갑 계승',desc:'단단한 체구와 강한 공격. 이동은 느리지만 버티는 힘이 강함.'},
- agile:{name:'기동형',height:11.5,scale:.88,speed:13.2,damage:.88,trait:'기동 계승',desc:'작고 빠른 체구. 빠른 이동과 연속 공격에 특화.'},
- colossal:{name:'거대형',height:24,scale:1.65,speed:5.4,damage:1.8,trait:'거대 계승',desc:'가장 큰 체급. 느리지만 강력한 광역 충격파를 사용.'}
+ founder:{name:'시조의 거인',height:13.0,scale:1.28,speed:7.0,damage:1.25,trait:'시조 계승',desc:'특수 계승형. 거인 통솔의 힘을 상징하는 고유 공명파.',ability:'공명 명령',cooldown:12,range:30,power:58,unlock:'다른 거인 숙련도 3 이상 + 스토리 정찰 10단계'},
+ attack:{name:'진격의 거인',height:15.0,scale:1.12,speed:9.6,damage:1.18,trait:'진격 계승',desc:'전진 압박과 강력한 연속 근접 공격.',ability:'진격 돌파',cooldown:5,range:18,power:52},
+ colossal:{name:'초대형 거인',height:60.0,scale:2.0,speed:4.6,damage:1.8,trait:'초대형 계승',desc:'압도적인 체급과 넓은 범위의 충격파.',ability:'열풍 충격파',cooldown:11,range:30,power:78},
+ armored:{name:'갑옷 거인',height:15.0,scale:1.2,speed:6.8,damage:1.3,trait:'갑옷 계승',desc:'높은 방어력과 정면 돌파에 특화.',ability:'장갑 돌진',cooldown:8,range:20,power:66},
+ female:{name:'여성형 거인',height:14.0,scale:1.05,speed:10.2,damage:1.12,trait:'여성형 계승',desc:'민첩한 움직임과 균형 잡힌 전투 기술.',ability:'고속 연격',cooldown:4,range:14,power:42},
+ beast:{name:'짐승 거인',height:17.0,scale:1.32,speed:7.8,damage:1.2,trait:'짐승 계승',desc:'중거리 투척 충격과 넓은 공격 범위.',ability:'원거리 투척',cooldown:7,range:32,power:60},
+ jaw:{name:'턱 거인',height:5.0,scale:.78,speed:14.0,damage:1.25,trait:'턱 계승',desc:'작은 체구와 매우 빠른 돌진, 근접 공격.',ability:'급습 도약',cooldown:3.5,range:12,power:48},
+ cart:{name:'차력 거인',height:4.0,scale:.72,speed:11.0,damage:.82,trait:'차력 계승',desc:'장시간 기동과 지원에 특화된 유형.',ability:'전술 재정비',cooldown:10,range:12,power:28},
+ warhammer:{name:'전퇴의 거인',height:15.0,scale:1.12,speed:7.2,damage:1.35,trait:'전퇴 계승',desc:'경질화 형상을 구현하는 전술형 거인.',ability:'경질화 창',cooldown:8,range:24,power:70}
 };
 try{const saved=JSON.parse(localStorage.getItem('freedom-v32-profile')||'{}');if(['story','free'].includes(saved.mode))gameMode=saved.mode;if(titanProfiles[saved.titan])selectedTitan=saved.titan;if(typeof saved.inherited==='string')inheritedTrait=saved.inherited;if(typeof saved.inheritedTitan==='string')inheritedTitan=saved.inheritedTitan;titanMastery=Number(saved.mastery)||0;}catch{}
 function saveProfile(){try{localStorage.setItem('freedom-v32-profile',JSON.stringify({mode:gameMode,titan:selectedTitan,inherited:inheritedTrait,inheritedTitan,mastery:titanMastery}));}catch{}}
-function activeTitan(){return titanProfiles[selectedTitan]||titanProfiles.assault;}
-function updateSelectionDescription(){const p=activeTitan(),el=document.querySelector('#titanDescription');if(el)el.textContent=`${p.name} · ${p.height}m급 / ${p.desc}`;}
+function activeTitan(){return titanProfiles[selectedTitan]||titanProfiles.attack;}
+function updateSelectionDescription(){const p=activeTitan(),el=document.querySelector('#titanDescription');if(el)el.textContent=`${p.name} · 약 ${p.height}m급 / ${p.desc}${p.unlock?' / 해금 조건: '+p.unlock:''}`;}
 let mobileWireMode='split';
 try{mobileWireMode=localStorage.getItem('freedom-mobile-wire-mode')==='dual'?'dual':'split';}catch{}
 
@@ -285,9 +290,9 @@ function refreshHUD(){
   $('#modeLabel').textContent=titanForm?`${activeTitan().name} · 거인 모드`:'인간 모드';const target=findTarget(34,.86);$('#targetLabel').textContent=target?`거인 HP ${Math.ceil(target.hp)}%`:hooks.filter(Boolean).length?`${hooks.filter(Boolean).length}개 와이어`:'목표 없음';
   $('#healthBar').style.width=`${health}%`;$('#gasBar').style.width=`${gas}%`;$('#bladeBar').style.width=`${blade}%`;
   $('#healthText').textContent=Math.round(health);$('#gasText').textContent=Math.round(gas);$('#bladeText').textContent=Math.round(blade);
-  $('#skillLabel').textContent=`근력 ${strength} · 기동 ${agility} · 계승 ${inheritedTrait}`;$('#skillLabel').title=skillCooldown>0?`스킬 대기 ${skillCooldown.toFixed(1)}초`:'스킬 준비';$('#cooldownLabel').textContent=titanForm?'E 고유 기술 · T 인간화':(inheritedTitan!==selectedTitan?'기록 보관관에게서 선택한 유형 계승 필요':'Shift/E 부스트 · T 거인화');
+  $('#skillLabel').textContent=`근력 ${strength} · 기동 ${agility} · 계승 ${inheritedTrait}`;$('#skillLabel').title=skillCooldown>0?`스킬 대기 ${skillCooldown.toFixed(1)}초`:'스킬 준비';$('#cooldownLabel').textContent=titanForm?`E ${activeTitan().ability} · T 인간화`:(inheritedTitan!==selectedTitan?'기록 보관관에게서 선택한 유형 계승 필요':'Shift/E 부스트 · T 거인화');
 }
-function transform(){if(!started||paused)return;if(!titanForm&&inheritedTitan!==selectedTitan){setToast(`기록 보관관에게서 ${activeTitan().name} 능력을 먼저 계승해야 합니다.`);return;}titanForm=!titanForm;const profile=activeTitan();sound(titanForm?72:180,.58,'sawtooth',.045);const flash=$('#transformFlash');flash.classList.remove('flash');void flash.offsetWidth;flash.classList.add('flash');if(titanForm){releaseAll();const h=profile.scale*2.35;player.position.y+=h-EYE;cameraRig.visible=false;armRigs.forEach(a=>a.rig.visible=false);titanHands.visible=true;titanHands.scale.setScalar(profile.scale);player.userData.height=h;health=Math.min(100,health+10);setToast(`${profile.name} 변신! 약 ${profile.height}m급 · 고유 기술 사용 가능`);}else{player.position.y=Math.max(EYE,player.position.y-(player.userData.height||EYE)+EYE);cameraRig.visible=true;armRigs.forEach(a=>a.rig.visible=true);titanHands.visible=false;titanHands.scale.setScalar(1);player.userData.height=EYE;setToast('인간 모드 · 입체기동 장비 사용 가능');}refreshHUD();}
+function transform(){if(!started||paused)return;if(!titanForm&&inheritedTitan!==selectedTitan){setToast(`기록 보관관에게서 ${activeTitan().name} 능력을 먼저 계승해야 합니다.`);return;}titanForm=!titanForm;const profile=activeTitan();sound(titanForm?72:180,.58,'sawtooth',.045);const flash=$('#transformFlash');flash.classList.remove('flash');void flash.offsetWidth;flash.classList.add('flash');if(titanForm){releaseAll();const h=Math.max(2.35,profile.scale*2.35);player.position.y+=h-EYE;cameraRig.visible=false;armRigs.forEach(a=>a.rig.visible=false);titanHands.visible=true;titanHands.scale.setScalar(profile.scale);player.userData.height=h;health=Math.min(100,health+10);setToast(`${profile.name} 변신! 약 ${profile.height}m급 · 고유 기술 사용 가능`);}else{player.position.y=Math.max(EYE,player.position.y-(player.userData.height||EYE)+EYE);cameraRig.visible=true;armRigs.forEach(a=>a.rig.visible=true);titanHands.visible=false;titanHands.scale.setScalar(1);player.userData.height=EYE;setToast('인간 모드 · 입체기동 장비 사용 가능');}refreshHUD();}
 function findTarget(maxDistance,cone=.78){
   const origin=camera.getWorldPosition(V()),forward=camera.getWorldDirection(V());let best=null,bestD=maxDistance;
   for(const t of titans){if(t.dead||t.hp<=0)continue;const center=t.group.position.clone().add(V(0,4.1*t.scale,0));const delta=center.sub(origin),d=delta.length();if(d<bestD&&forward.dot(delta.normalize())>cone){best=t;bestD=d;}}
@@ -296,24 +301,52 @@ function findTarget(maxDistance,cone=.78){
 function doSlash(){
   if(!started||paused||slashCooldown>0)return;
   if(!titanForm&&blade<8){setToast('블레이드 에너지가 부족합니다.');return;}
-  slashCooldown=titanForm?(selectedTitan==='agile'?.38:selectedTitan==='armored'?1.0:.82):.48;sound(titanForm?115:540,.16,'sawtooth',.03);if(!titanForm)blade=Math.max(0,blade-8);slashFlash=.2;slashFx.visible=true;slashArc.scale.setScalar(titanForm?1.65:1);
+  slashCooldown=titanForm?(selectedTitan==='jaw'?.38:selectedTitan==='armored'?1.0:selectedTitan==='female'?.46:.82):.48;sound(titanForm?115:540,.16,'sawtooth',.03);if(!titanForm)blade=Math.max(0,blade-8);slashFlash=.2;slashFx.visible=true;slashArc.scale.setScalar(titanForm?1.65:1);
   const target=findTarget(titanForm?13:8,titanForm?.62:.76);
   if(target){target.hp=Math.max(0,target.hp-(titanForm?(48+strength*4)*activeTitan().damage:30+strength*2));target.stun=target.hp>0?1.0:2.0;target.state=target.hp>0?'stunned':'defeated';setToast(target.hp<=0?'거인을 제압했습니다!':'정확한 타격!');}
   else setToast('공격이 빗나갔습니다.');refreshHUD();
 }
 function useSkill(){
   if(!started||paused||skillCooldown>0)return;
-  if(titanForm){const profile=activeTitan();skillCooldown=selectedTitan==='agile'?3.2:selectedTitan==='armored'?7.5:selectedTitan==='colossal'?9:6;const range=selectedTitan==='colossal'?26:selectedTitan==='agile'?11:17;const damage=(selectedTitan==='colossal'?62:selectedTitan==='armored'?58:selectedTitan==='agile'?30:42)*profile.damage+titanMastery*3;sound(selectedTitan==='colossal'?48:selectedTitan==='agile'?150:72,.42,'triangle',.055);const target=findTarget(range,selectedTitan==='agile'?.18:.35);if(target){target.hp=Math.max(0,target.hp-damage);target.stun=selectedTitan==='armored'?2.2:1.5;target.state=target.hp?'stunned':'defeated';}if(selectedTitan==='agile'){const dir=camera.getWorldDirection(V());dir.y=0;dir.normalize();velocity.addScaledVector(dir,23);setToast('기동형 고속 돌진!');}else if(selectedTitan==='armored')setToast('장갑형 중장갑 강타!');else if(selectedTitan==='colossal')setToast('거대형 광역 충격파!');else setToast('돌격형 파괴 충격파!');}
-  else {if(gas<14){setToast('가스가 부족합니다.');return;}sound(760,.18,'sawtooth',.025);gas-=14;skillCooldown=4.5;dashTime=.42;const dir=camera.getWorldDirection(V());dir.y=0;dir.normalize();velocity.addScaledVector(dir,18);setToast('고속 부스트!');}
+  if(titanForm){
+    const p=activeTitan();skillCooldown=p.cooldown;sound(p.name==='초대형 거인'?42:p.name==='턱 거인'?165:78,.42,'triangle',.055);
+    const target=findTarget(p.range,p.name==='짐승 거인'?.05:p.name==='턱 거인'?.12:.28);
+    if(target){target.hp=Math.max(0,target.hp-(p.power*p.damage+titanMastery*3));target.stun=p.name==='갑옷 거인'?2.3:1.45;target.state=target.hp?'stunned':'defeated';}
+    if(p.name==='턱 거인'||p.name==='여성형 거인'||p.name==='진격의 거인'){const dir=camera.getWorldDirection(V());dir.y=0;dir.normalize();velocity.addScaledVector(dir,p.name==='턱 거인'?29:p.name==='여성형 거인'?19:22);}
+    if(p.name==='차력 거인'){health=Math.min(100,health+18);gas=Math.min(100,gas+25);}
+    if(p.name==='갑옷 거인')health=Math.min(100,health+12);
+    if(p.name==='시조의 거인'){for(const t of titans){if(t.dead)continue;const d=t.group.position.distanceTo(player.position);if(d<p.range){t.stun=3;t.state='stunned';}}}
+    setToast(`${p.ability} 발동!${target?' 목표 적중':''}`);
+  } else {if(gas<14){setToast('가스가 부족합니다.');return;}sound(760,.18,'sawtooth',.025);gas-=14;skillCooldown=4.5;dashTime=.42;const dir=camera.getWorldDirection(V());dir.y=0;dir.normalize();velocity.addScaledVector(dir,18);setToast('고속 부스트!');}
   refreshHUD();
 }
 
 // Original NPCs: mission giver, mechanic and archivist for progression/legacy.
 const npcActors=[];
-function makeNPC(x,z,label,color){const g=new THREE.Group();g.position.set(x,0,z);const body=new THREE.Mesh(new THREE.CapsuleGeometry(.34,.85,4,8),mat(color));body.position.y=1.05;g.add(body);const head=new THREE.Mesh(new THREE.SphereGeometry(.27,12,10),mat(0xc99b7b));head.position.y=1.83;g.add(head);const coat=new THREE.Mesh(new THREE.BoxGeometry(.78,.8,.42),mat(0x394b58));coat.position.y=1.05;g.add(coat);const marker=new THREE.Mesh(new THREE.OctahedronGeometry(.22),new THREE.MeshBasicMaterial({color:0xffd45d}));marker.position.y=2.45;g.add(marker);scene.add(g);npcActors.push({group:g,label,marker,phase:rng()*6});}
-makeNPC(7,18,'작전 장교',0x6b806d);makeNPC(-18,12,'장비 기술자',0x8a765c);makeNPC(18,-15,'기록 보관관',0x647a91);
+function makeNPC(x,z,label,role,color){
+  const g=new THREE.Group();g.position.set(x,0,z);const body=new THREE.Mesh(new THREE.CapsuleGeometry(.34,.85,4,8),mat(color));body.position.y=1.05;g.add(body);const head=new THREE.Mesh(new THREE.SphereGeometry(.27,12,10),mat(0xc99b7b));head.position.y=1.83;g.add(head);const coat=new THREE.Mesh(new THREE.BoxGeometry(.78,.8,.42),mat(0x394b58));coat.position.y=1.05;g.add(coat);
+  const marker=new THREE.Mesh(new THREE.OctahedronGeometry(.18),new THREE.MeshBasicMaterial({color:0xffd45d}));marker.position.y=2.45;g.add(marker);
+  const c=document.createElement('canvas');c.width=512;c.height=128;const ctx=c.getContext('2d');ctx.fillStyle='rgba(8,16,29,.88)';ctx.beginPath();ctx.roundRect(5,5,502,118,18);ctx.fill();ctx.strokeStyle='#e6c36a';ctx.lineWidth=4;ctx.stroke();ctx.textAlign='center';ctx.fillStyle='#f8e6b0';ctx.font='bold 35px sans-serif';ctx.fillText(label,256,52);ctx.fillStyle='#d8e4f2';ctx.font='26px sans-serif';ctx.fillText(role,256,91);
+  const tex=new THREE.CanvasTexture(c);tex.colorSpace=THREE.SRGBColorSpace;const tag=new THREE.Sprite(new THREE.SpriteMaterial({map:tex,transparent:true,depthTest:false}));tag.position.y=3.45;tag.scale.set(4.7,1.18,1);g.add(tag);scene.add(g);npcActors.push({group:g,label,role,marker,tag,phase:rng()*6});
+}
+makeNPC(7,18,'작전 장교','임무 · 작전 지시',0x6b806d);
+makeNPC(-18,12,'장비 기술자','장비 · 가스와 기동 강화',0x8a765c);
+makeNPC(18,-15,'기록 보관자','계승 · 거인 능력 선택',0x647a91);
+makeNPC(-24,-18,'훈련 교관','훈련 · 전투 능력 연습',0x657c91);
+makeNPC(25,22,'보급 담당자','보급 · 장비 보충',0x8b7652);
 let npcHintCooldown=0;
-function interactNPC(){let best=null,bd=8;for(const n of npcActors){const d=V(n.group.position.x-player.position.x,0,n.group.position.z-player.position.z).length();if(d<bd){best=n;bd=d;}}if(!best){setToast('대화할 NPC가 가까이에 없습니다.');return;}npcMissionCount++;if(best.label==='작전 장교'){strength=Math.min(5,strength+1);setToast(`작전 임무 수락! 근력 ${strength} · 정찰 의뢰가 추가되었습니다.`);}else if(best.label==='장비 기술자'){agility=Math.min(5,agility+1);gas=100;setToast(`장비 개량 완료! 기동 ${agility} · 가스 보충.`);}else{if(inheritedTitan!==selectedTitan){inheritedTrait=activeTitan().trait;inheritedTitan=selectedTitan;titanMastery=1;setToast(`${activeTitan().name} 능력을 계승했습니다! 이제 T 키로 변신할 수 있습니다.`);}else{titanMastery=Math.min(5,titanMastery+1);setToast(`계승 훈련 완료! 숙련도 ${titanMastery}/5 · ${activeTitan().name}`);}saveProfile();}refreshHUD();}
+function interactNPC(){let best=null,bd=8;for(const n of npcActors){const d=V(n.group.position.x-player.position.x,0,n.group.position.z-player.position.z).length();if(d<bd){best=n;bd=d;}}if(!best){setToast('대화할 NPC가 가까이에 없습니다.');return;}npcMissionCount++;
+  if(best.label==='작전 장교'){strength=Math.min(5,strength+1);setToast(`작전 임무 수락! 근력 ${strength} · 정찰 지점을 확인하세요.`);}
+  else if(best.label==='장비 기술자'){agility=Math.min(5,agility+1);gas=100;blade=100;setToast(`장비 정비 완료! 기동 ${agility} · 가스와 블레이드 보충.`);}
+  else if(best.label==='훈련 교관'){strength=Math.min(5,strength+1);agility=Math.min(5,agility+1);setToast(`훈련 완료! 근력 ${strength} · 기동 ${agility}`);}
+  else if(best.label==='보급 담당자'){gas=100;blade=100;health=Math.min(100,health+20);setToast('보급 완료! 가스와 블레이드가 보충되었습니다.');}
+  else {
+    const p=activeTitan();if(selectedTitan==='founder'&&(missionStage<10||titanMastery<3)){setToast(`시조의 거인 계승 조건 미달성 · 정찰 ${missionStage}/10, 기존 거인 숙련도 ${titanMastery}/3`);return;}
+    if(inheritedTitan!==selectedTitan){inheritedTrait=p.trait;inheritedTitan=selectedTitan;titanMastery=Math.max(1,titanMastery);setToast(`${p.name} 능력을 계승했습니다! ${p.ability} 사용 가능.`);}
+    else{titanMastery=Math.min(5,titanMastery+1);setToast(`계승 훈련 완료! 숙련도 ${titanMastery}/5 · ${p.name}`);}
+  }
+  saveProfile();refreshHUD();
+}
 
 // Expanded 20-stage city campaign: reconnaissance, supply routes and titan-zone checks.
 const missionPoints=[
@@ -385,6 +418,7 @@ $('#startButton').addEventListener('click',()=>sound(260,.14,'triangle',.025));
 const mapCanvas=$('#miniMap'),mapCtx=mapCanvas.getContext('2d');
 function drawMap(){if(!mapCtx)return;const c=mapCtx,w=c.canvas.width,h=c.canvas.height,scale=w/(WORLD*2);c.clearRect(0,0,w,h);c.fillStyle='#172332';c.fillRect(0,0,w,h);c.strokeStyle='#687681';c.lineWidth=roadWidth*scale;c.beginPath();for(let i=-8;i<=8;i++){const p=w/2+i*spacing*scale;c.moveTo(p,0);c.lineTo(p,h);c.moveTo(0,p);c.lineTo(w,p);}c.stroke();c.fillStyle='#887b69';for(const b of buildings){c.fillRect(w/2+(b.x-b.w/2)*scale,h/2+(b.z-b.d/2)*scale,b.w*scale,b.d*scale);}
   checkpoints.forEach(q=>{if(!q.done){c.fillStyle='#ffd15d';c.beginPath();c.arc(w/2+q.group.position.x*scale,h/2+q.group.position.z*scale,3.5,0,Math.PI*2);c.fill();}});
+  npcActors.forEach(n=>{c.fillStyle=n.label==='기록 보관자'?'#f4d36d':'#8ed5ff';c.beginPath();c.arc(w/2+n.group.position.x*scale,h/2+n.group.position.z*scale,3.1,0,Math.PI*2);c.fill();});
   titans.forEach(t=>{if(!t.dead){c.fillStyle='#e58b76';c.beginPath();c.arc(w/2+t.group.position.x*scale,h/2+t.group.position.z*scale,2.7,0,Math.PI*2);c.fill();}});
   c.save();c.translate(w/2+player.position.x*scale,h/2+player.position.z*scale);c.rotate(-yaw);c.fillStyle='#8bdcff';c.beginPath();c.moveTo(0,-6);c.lineTo(4,5);c.lineTo(-4,5);c.closePath();c.fill();c.restore();
 }
@@ -453,7 +487,7 @@ function updatePlayer(dt){
 }
 
 function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.04);elapsed+=dt;
-  if(started&&!paused){updatePlayer(dt);updateTitans(dt);npcActors.forEach(n=>{n.marker.rotation.y+=dt*1.8;n.marker.position.y=2.45+Math.sin(elapsed*2+n.phase)*.12;n.group.rotation.y=Math.sin(elapsed*.7+n.phase)*.08;});updateCables(dt);if(elapsed-stepTimer>.2){drawMap();refreshHUD();stepTimer=elapsed;}}
+  if(started&&!paused){updatePlayer(dt);updateTitans(dt);npcActors.forEach(n=>{n.marker.rotation.y+=dt*1.8;n.marker.position.y=2.45+Math.sin(elapsed*2+n.phase)*.12;n.tag.quaternion.copy(camera.quaternion);n.group.rotation.y=Math.sin(elapsed*.7+n.phase)*.08;});updateCables(dt);if(elapsed-stepTimer>.2){drawMap();refreshHUD();stepTimer=elapsed;}}
   renderer.render(scene,camera);
 }
 

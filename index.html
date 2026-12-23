@@ -9,7 +9,7 @@
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icon.svg" type="image/svg+xml">
   <meta name="description" content="FREEDOM Open City - open city ODM action adventure prototype">
-  <title>FREEDOM — Open City v3.2</title>
+  <title>FREEDOM — Open City v3.3</title>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -17,7 +17,7 @@
   <div id="transformFlash" aria-hidden="true"></div>
   <div id="loading" class="overlay"><div class="loading-card"><div class="brand-mark">FREEDOM</div><div class="loading-track"><i id="loadingBar"></i></div><p id="loadingText">도시를 준비하는 중...</p></div></div>
   <header id="hud" class="hidden">
-    <div class="brand">FREEDOM <small>OPEN CITY · V3.2</small></div>
+    <div class="brand">FREEDOM <small>OPEN CITY · V3.3</small></div>
     <section id="missionBox" class="glass"><div class="eyebrow">현재 임무</div><b id="missionTitle">도시 정찰</b><span id="missionText">정찰 지점을 확인하세요.</span><div class="progress"><i id="progressBar"></i></div></section>
     <section id="statusPanel" class="glass"><span id="districtLabel">중앙 지구</span><span id="wireLabel">와이어 대기</span></section>
     <section id="abilityHud" class="glass">
@@ -52,12 +52,12 @@
 
   <main id="startScreen" class="screen">
     <div class="panel start-panel">
-      <div class="eyebrow">OPEN CITY ACTION ADVENTURE · V3.2</div>
+      <div class="eyebrow">OPEN CITY ACTION ADVENTURE · V3.3</div>
       <h1>FREEDOM</h1>
       <p class="lead">벽 안의 일상부터 벽 밖 정찰까지. 캠페인과 자유 탐험을 오가며 병단 임무, 입체기동, 거인 계승을 경험하세요.</p>
       <div class="choice-grid">
         <label class="choice-field">게임 모드<select id="gameMode"><option value="story" selected>스토리 모드 · 정해진 임무 진행</option><option value="free">자유 모드 · 임무 제한 없이 탐험</option></select></label>
-        <label class="choice-field">계승할 거인 유형<select id="titanType"><option value="assault" selected>돌격형 · 균형 잡힌 전투형</option><option value="armored">장갑형 · 높은 방어력과 강타</option><option value="agile">기동형 · 빠른 이동과 연속 공격</option><option value="colossal">거대형 · 큰 체구와 광역 충격파</option></select></label>
+        <label class="choice-field">계승할 거인 유형<select id="titanType"><option value="founder">시조의 거인 · 거인 통솔 공명 (특별 계승)</option><option value="attack" selected>진격의 거인 · 전진 돌파</option><option value="colossal">초대형 거인 · 열풍 충격파</option><option value="armored">갑옷 거인 · 장갑 돌진</option><option value="female">여성형 거인 · 고속 연격</option><option value="beast">짐승 거인 · 원거리 투척</option><option value="jaw">턱 거인 · 급습 도약</option><option value="cart">차력 거인 · 전술 재정비</option><option value="warhammer">전퇴의 거인 · 경질화 창</option></select></label>
       </div>
       <p id="titanDescription" class="choice-description">돌격형: 평균적인 크기와 공격력, 안정적인 전투 능력.</p>
       <p class="inherit-note">※ 선택한 거인 능력은 기록 보관관에게서 계승한 뒤 사용할 수 있습니다.</p>
@@ -70,7 +70,7 @@
       <button id="startButton" class="primary">게임 시작</button>
       <button id="settingsButton" class="secondary">설정</button>
       <p class="controls-copy"><b>Windows</b> WASD 이동 · 마우스 시점 · 좌/우 클릭 와이어 · Space 점프/릴 · F 베기 · T 거인화 · G NPC 대화 · Shift 대시 · Q 해제<br><b>Android</b> 왼쪽 조이스틱 · 오른쪽 화면 드래그 · 액션 버튼</p>
-      <p class="fine-print">브라우저 프로토타입 · Three.js CDN을 사용하므로 인터넷 연결이 필요합니다.</p>
+      <p class="fine-print">브라우저 프로토타입 · Three.js CDN을 사용하므로 인터넷 연결이 필요합니다. 시조의 거인 계승: 스토리 정찰 10단계 + 다른 거인 숙련도 3 이상.</p>
     </div>
   </main>
 
