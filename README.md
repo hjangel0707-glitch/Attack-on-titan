@@ -1,4 +1,4 @@
-# FREEDOM Open City v3.3
+# FREEDOM Open City v3.4
 
 ## v3.3 변경 사항
 - 9대 거인 선택 목록과 유형별 고유 능력/쿨타임/범위/속도/피해 계수 추가
@@ -16,3 +16,11 @@ WASD 이동, 마우스 시점, 마우스 좌/우 클릭 와이어, Space 점프/
 
 ## 참고
 이 버전은 브라우저 프로토타입입니다. 캐릭터 모델과 애니메이션은 독자적인 단순화 모델이며 원작의 시각 자료를 그대로 복제하지 않습니다. 실제 브라우저/Android 기기 플레이 테스트는 별도로 필요합니다.
+
+
+## v3.4 updates
+- Titan mode now switches to a third-person camera and uses an articulated titan avatar.
+- Titan combat: left click = quick attack, right click = heavy attack; keyboard 1–4 = four distinct skills.
+- Mobile UI includes quick/heavy attacks and four skill buttons.
+- ODM ropes no longer time out after a short fixed duration; transient stretch no longer auto-releases the tether.
+- Camera banking is now tether-only, so A/D strafing on foot does not shake/roll the view.

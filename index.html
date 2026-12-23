@@ -9,7 +9,7 @@
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icon.svg" type="image/svg+xml">
   <meta name="description" content="FREEDOM Open City - open city ODM action adventure prototype">
-  <title>FREEDOM — Open City v3.3</title>
+  <title>FREEDOM — Open City v3.4</title>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -17,7 +17,7 @@
   <div id="transformFlash" aria-hidden="true"></div>
   <div id="loading" class="overlay"><div class="loading-card"><div class="brand-mark">FREEDOM</div><div class="loading-track"><i id="loadingBar"></i></div><p id="loadingText">도시를 준비하는 중...</p></div></div>
   <header id="hud" class="hidden">
-    <div class="brand">FREEDOM <small>OPEN CITY · V3.3</small></div>
+    <div class="brand">FREEDOM <small>OPEN CITY · V3.4</small></div>
     <section id="missionBox" class="glass"><div class="eyebrow">현재 임무</div><b id="missionTitle">도시 정찰</b><span id="missionText">정찰 지점을 확인하세요.</span><div class="progress"><i id="progressBar"></i></div></section>
     <section id="statusPanel" class="glass"><span id="districtLabel">중앙 지구</span><span id="wireLabel">와이어 대기</span></section>
     <section id="abilityHud" class="glass">
@@ -43,16 +43,17 @@
       <button id="leftHook" class="action hook hook-left">좌측<br>와이어</button>
       <button id="rightHook" class="action hook hook-right">우측<br>와이어</button>
       <button id="releaseHook" class="action release">해제</button>
-      <button id="slashButton" class="action slash">베기</button>
+      <button id="slashButton" class="action slash">기본 공격</button>
+      <button id="heavyButton" class="action heavy">강공격</button>
       <button id="transformButton" class="action titan">거인화</button>
-      <button id="skillButton" class="action skill">스킬</button>
+      <button id="skill1Button" class="action skill-slot skill-one">1</button><button id="skill2Button" class="action skill-slot skill-two">2</button><button id="skill3Button" class="action skill-slot skill-three">3</button><button id="skill4Button" class="action skill-slot skill-four">4</button>
       <button id="interactButton" class="action interact">대화<br><small>NPC</small></button>
     </div>
   </div>
 
   <main id="startScreen" class="screen">
     <div class="panel start-panel">
-      <div class="eyebrow">OPEN CITY ACTION ADVENTURE · V3.3</div>
+      <div class="eyebrow">OPEN CITY ACTION ADVENTURE · V3.4</div>
       <h1>FREEDOM</h1>
       <p class="lead">벽 안의 일상부터 벽 밖 정찰까지. 캠페인과 자유 탐험을 오가며 병단 임무, 입체기동, 거인 계승을 경험하세요.</p>
       <div class="choice-grid">
@@ -69,7 +70,7 @@
       </div>
       <button id="startButton" class="primary">게임 시작</button>
       <button id="settingsButton" class="secondary">설정</button>
-      <p class="controls-copy"><b>Windows</b> WASD 이동 · 마우스 시점 · 좌/우 클릭 와이어 · Space 점프/릴 · F 베기 · T 거인화 · G NPC 대화 · Shift 대시 · Q 해제<br><b>Android</b> 왼쪽 조이스틱 · 오른쪽 화면 드래그 · 액션 버튼</p>
+      <p class="controls-copy"><b>Windows</b> WASD 이동 · 마우스 시점 · 인간: 좌/우 클릭 와이어 · 거인: 좌클릭 기본 공격/우클릭 강공격 · 1~4 스킬 · Space 점프/릴 · F 공격 · T 변신 · G 대화 · Q 와이어 해제<br><b>Android</b> 왼쪽 조이스틱 · 오른쪽 화면 드래그 · 액션 버튼</p>
       <p class="fine-print">브라우저 프로토타입 · Three.js CDN을 사용하므로 인터넷 연결이 필요합니다. 시조의 거인 계승: 스토리 정찰 10단계 + 다른 거인 숙련도 3 이상.</p>
     </div>
   </main>
