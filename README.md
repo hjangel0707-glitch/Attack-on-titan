@@ -18,7 +18,7 @@ WASD 이동, 마우스 시점, 마우스 좌/우 클릭 와이어, Space 점프/
 이 버전은 브라우저 프로토타입입니다. 캐릭터 모델과 애니메이션은 독자적인 단순화 모델이며 원작의 시각 자료를 그대로 복제하지 않습니다. 실제 브라우저/Android 기기 플레이 테스트는 별도로 필요합니다.
 
 
-## v3.4 updates
+## v3.5 updates
 - Titan mode now switches to a third-person camera and uses an articulated titan avatar.
 - Titan combat: left click = quick attack, right click = heavy attack; keyboard 1–4 = four distinct skills.
 - Mobile UI includes quick/heavy attacks and four skill buttons.
@@ -26,8 +26,8 @@ WASD 이동, 마우스 시점, 마우스 좌/우 클릭 와이어, Space 점프/
 - Camera banking is now tether-only, so A/D strafing on foot does not shake/roll the view.
 
 
-## v3.5 updates
-- Titan third-person camera moved closer and raised slightly above the titan's head.
-- Added procedural animation poses for titan light/heavy attacks and four skill slots.
-- Added a sword-swing animation for the human form.
-- Added subtle original muscle/ridge details to selected titan variants.
+### v3.5 visual update
+- Titan third-person camera moved closer and slightly above the head.
+- Player titan avatar scale and ground offset corrected to align feet with the floor.
+- Added original hair silhouettes, facial glow variation and torso muscle definition.
+- Added distinct light/heavy/skill attack motion, human blade swing motion, and timed blue hardening arm overlays.
