@@ -1,4 +1,4 @@
-// FREEDOM v3.4 — titan detail, third-person titan camera, four skills, combat and ODM stability fixes.
+// FREEDOM v3.5 — titan detail, third-person titan camera, four skills, combat and ODM stability fixes.
 // GitHub Pages can serve this file from a subpath; all local assets use relative URLs.
 async function loadThree() {
   const sources = [
@@ -61,6 +61,9 @@ const clock = new THREE.Clock();
 const keys = new Set();
 const blockers=[]; const roofPlatforms=[]; const buildings=[]; const titans=[]; const hooks=[null,null];
 let yaw=0,pitch=0,locked=false,started=false,paused=false,grounded=true,titanForm=false;
+let titanActionAnim={type:'',time:0,duration:.72},humanAttackAnim=0;
+function startTitanAction(type,duration=.72){titanActionAnim={type,time:0,duration};}
+
 let velocity=V(), swingVelocity=V(), leanRoll=0, reelHeld=false;
 let health=100,gas=100,blade=100,skillCooldown=0,slashCooldown=0,dashTime=0,invuln=0;
 let sensitivity=1, toastTimer=0, stepTimer=0, footstepTimer=0, elapsed=0, missionStage=0;
@@ -240,6 +243,8 @@ function applyTitanVariantDetails(key){
   const armor=mat(key==='armored'?0x777d80:key==='warhammer'?0x9eb9c5:0x6c777b,.42,.38);
   const glow=new THREE.MeshStandardMaterial({color:key==='founder'?0xd8c17a:0x9ed7e8,roughness:.3,metalness:.2,emissive:key==='founder'?0x72551d:0x1a4a5c,emissiveIntensity:.35});
   const add=(geo,x,y,z,m=armor,rx=0,ry=0,rz=0)=>{const o=new THREE.Mesh(geo,m);o.position.set(x,y,z);o.rotation.set(rx,ry,rz);o.castShadow=true;o.receiveShadow=true;g.add(o);};
+  const muscle=mat(0x9b685b,.88),ridge=mat(0x69483f,.92);
+  if(key==='attack'||key==='female'||key==='armored'){for(const side of [-1,1]){add(new THREE.CapsuleGeometry(.16,.92,4,8),side*.72,4.35,-.58,muscle,0,0,side*.22);add(new THREE.CapsuleGeometry(.11,.72,4,8),side*.52,3.45,-.57,ridge,0,0,-side*.2);}}
   if(key==='armored'){
     for(const side of [-1,1]){add(new THREE.BoxGeometry(.95,1.05,.9),side*1.25,5.05,-.05);add(new THREE.BoxGeometry(.72,.8,.72),side*.7,3.8,-.72);}
     add(new THREE.BoxGeometry(1.9,.42,.9),0,4.55,-.78);
@@ -349,7 +354,7 @@ function transform(){
     releaseAll();const h=profile.height;player.position.y+=h-EYE;player.userData.height=h;
     cameraRig.visible=false;armRigs.forEach(a=>a.rig.visible=false);titanHands.visible=false;
     playerTitan.group.visible=true;playerTitan.group.scale.setScalar(h/8.5);playerTitan.group.position.set(player.position.x,player.position.y-h,player.position.z);playerTitan.group.rotation.y=yaw;applyTitanVariantDetails(selectedTitan);
-    camera.position.set(0,-h*.30,Math.max(9,h*1.35));camera.rotation.set(-.16,0,0);camera.fov=76;camera.updateProjectionMatrix();
+    camera.position.set(0,h*.16,Math.max(4.5,h*.42));camera.rotation.set(-.12,0,0);camera.fov=76;camera.updateProjectionMatrix();
     titanSkillCooldowns=[0,0,0,0];health=Math.min(100,health+10);
     setToast(`${profile.name} 변신! ${profile.height}m급 · 3인칭 시점 · 스킬 1~4`);
   }else{
@@ -366,7 +371,7 @@ function findTarget(maxDistance,cone=.78){
 }
 function doTitanAttack(heavy=false){
   if(!started||paused||!titanForm)return;
-  const cd=heavy?.82:.38;if(slashCooldown>0)return;slashCooldown=cd;
+  const cd=heavy?.82:.38;if(slashCooldown>0)return;slashCooldown=cd;startTitanAction(heavy?'heavy':'light',heavy?1.05:.62);
   sound(heavy?88:125,heavy?.22:.12,'sawtooth',heavy?.045:.03);
   const target=findTarget(heavy?16:12,heavy?.48:.58);
   const profile=activeTitan();
@@ -378,7 +383,7 @@ function doSlash(){
   if(titanForm){doTitanAttack(false);return;}
   if(!started||paused||slashCooldown>0)return;
   if(blade<8){setToast('블레이드 에너지가 부족합니다.');return;}
-  slashCooldown=.48;sound(540,.16,'sawtooth',.03);blade=Math.max(0,blade-8);slashFlash=.2;slashFx.visible=true;slashArc.scale.setScalar(1);
+  slashCooldown=.48;humanAttackAnim=.58;sound(540,.16,'sawtooth',.03);blade=Math.max(0,blade-8);slashFlash=.2;slashFx.visible=true;slashArc.scale.setScalar(1);
   const target=findTarget(8,.76);
   if(target){target.hp=Math.max(0,target.hp-(30+strength*2));target.stun=target.hp>0?1.0:2.0;target.state=target.hp>0?'stunned':'defeated';setToast(target.hp<=0?'거인을 제압했습니다!':'정확한 타격!');}
   else setToast('공격이 빗나갔습니다.');refreshHUD();
@@ -389,7 +394,7 @@ function useSkill(slot=0){
     slot=clamp(slot|0,0,3);if(titanSkillCooldowns[slot]>0)return;
     const p=activeTitan(),names=titanSkillSets[selectedTitan];const dir=camera.getWorldDirection(V());dir.y=0;dir.normalize();
     const target=findTarget(slot===1?34:slot===3?28:20,slot===1?.12:.25);
-    const cooldown=[5.5,9,12,16][slot];titanSkillCooldowns[slot]=cooldown;
+    const cooldown=[5.5,9,12,16][slot];titanSkillCooldowns[slot]=cooldown;startTitanAction(`skill${slot+1}`,[.72,.95,.82,1.18][slot]);
     if(slot===0){velocity.addScaledVector(dir,p.name==='턱 거인'?25:16);if(target){target.hp=Math.max(0,target.hp-(42*p.damage));target.stun=.9;}}
     else if(slot===1){for(const t of titans){if(t.dead)continue;const d=t.group.position.distanceTo(player.position);if(d<(p.name==='초대형 거인'?42:22)){t.hp=Math.max(0,t.hp-(p.power*.55*p.damage));t.stun=1.8;t.state=t.hp>0?'stunned':'defeated';}}}
     else if(slot===2){health=Math.min(100,health+(p.name==='차력 거인'?28:p.name==='갑옷 거인'?22:14));invuln=1.5;velocity.addScaledVector(dir,-5);}
@@ -567,13 +572,33 @@ function updatePlayer(dt){
   const bob=!titanForm&&input.lengthSq()>.02&&grounded?Math.sin(elapsed*10)*.025:0;
   if(titanForm){
     const h=player.userData.height||activeTitan().height;playerTitan.group.visible=true;playerTitan.group.position.set(player.position.x,player.position.y-h,player.position.z);playerTitan.group.rotation.y=yaw;
-    const gait=input.lengthSq()>.02?Math.sin(elapsed*5.2)*.32:Math.sin(elapsed*1.3)*.025;playerTitan.legs.forEach(({rig,side})=>{rig.rotation.x=gait*side;rig.userData.knee.rotation.x=Math.max(0,-gait*side)*.55;});playerTitan.arms.forEach(({rig,side})=>{rig.rotation.x=-gait*side*.42;rig.rotation.z=side*.04;});playerTitan.torso.rotation.x=damp(playerTitan.torso.rotation.x,input.lengthSq()>.02?-.045:0,4,dt);
-    camera.position.x=0;camera.position.y=-h*.30;camera.position.z=Math.max(9,h*1.35);camera.rotation.x=clamp(-.16+pitch*.55,-.8,.25);
+    const gait=input.lengthSq()>.02?Math.sin(elapsed*5.2)*.32:Math.sin(elapsed*1.3)*.025;
+    const action=titanActionAnim;let pose=0,pose2=0;
+    if(action.time<action.duration){action.time+=dt;const t=clamp(action.time/action.duration,0,1);pose=Math.sin(t*Math.PI);pose2=Math.sin(t*Math.PI*2);}
+    else action.type='';
+    playerTitan.legs.forEach(({rig,side})=>{let legPose=gait*side;if(action.type==='skill2'&&side===1)legPose+=.72*pose;if(action.type==='skill3')legPose-=.18*pose;rig.rotation.x=damp(rig.rotation.x,legPose,15,dt);rig.userData.knee.rotation.x=Math.max(0,-legPose)*.55;});
+    playerTitan.arms.forEach(({rig,side})=>{let ax=-gait*side*.42,az=side*.04;
+      if(action.type==='light'){if(side===1)ax+=-.95*pose;}
+      else if(action.type==='heavy'){ax+=-.9*pose;az+=side*.22*pose;}
+      else if(action.type==='skill1'){ax+=-.75*pose;}
+      else if(action.type==='skill2'){ax+=-.65*pose;}
+      else if(action.type==='skill3'){ax+=side*.55*pose;az+=-side*.28*pose;}
+      else if(action.type==='skill4'){ax+=-1.25*pose;az+=side*.12*pose;}
+      rig.rotation.x=damp(rig.rotation.x,ax,18,dt);rig.rotation.z=damp(rig.rotation.z,az,18,dt);
+    });
+    const torsoTarget=input.lengthSq()>.02?-.045:0;
+    playerTitan.torso.rotation.x=damp(playerTitan.torso.rotation.x,torsoTarget-(action.type==='heavy'?.18*pose:action.type.startsWith('skill')?-.08*pose:0),7,dt);
+    playerTitan.headRig.rotation.x=damp(playerTitan.headRig.rotation.x,action.type==='light'?.08*pose:action.type==='heavy'?-.12*pose:0,9,dt);
+    camera.position.x=0;camera.position.y=h*.16;camera.position.z=Math.max(4.5,h*.42);camera.rotation.x=clamp(-.12+pitch*.48,-.72,.22);
   }else{
     camera.position.y=bob;camera.position.x=0;camera.position.z=0;camera.rotation.x=clamp(pitch+clamp(-velocity.y*.005,-.12,.12),-1.5,1.5);playerTitan.group.visible=false;
   }
   cameraRig.rotation.z=leanRoll*.5;cameraRig.position.y=bob*.45;
-  armRigs.forEach(({rig,side})=>{rig.rotation.x=grounded&&input.lengthSq()>.02?Math.sin(elapsed*10+side*Math.PI)*.08:Math.sin(elapsed*1.1+side)*.01;rig.rotation.z=side*.025+leanRoll*.2;});
+  if(humanAttackAnim>0)humanAttackAnim=Math.max(0,humanAttackAnim-dt);
+  const slashT=humanAttackAnim>0?1-humanAttackAnim/.58:0;
+  const slashPose=humanAttackAnim>0?Math.sin(clamp(slashT,0,1)*Math.PI):0;
+  armRigs.forEach(({rig,side})=>{const idle=grounded&&input.lengthSq()>.02?Math.sin(elapsed*10+side*Math.PI)*.08:Math.sin(elapsed*1.1+side)*.01;rig.rotation.x=idle+(side===1?-.95*slashPose:.12*slashPose);rig.rotation.z=side*.025+leanRoll*.2+(side===1?-.32*slashPose:0);});
+  cameraRig.rotation.x=humanAttackAnim>0?-.08*slashPose:0;
   titanHandRigs.forEach(({rig,side})=>{rig.rotation.x=Math.sin(elapsed*2.3+side)*.045;rig.rotation.z=side*.04+leanRoll*.25;});
   if(!hasHooks&&gas<100)gas=Math.min(100,gas+dt*4.2);if(!titanForm&&blade<100&&slashCooldown<=0)blade=Math.min(100,blade+dt*1.3);
   if(grounded&&input.lengthSq()>.04){footstepTimer+=dt;if(footstepTimer>.46){footstepTimer=0;sound(105,.045,'triangle',.009);}}else footstepTimer=0;

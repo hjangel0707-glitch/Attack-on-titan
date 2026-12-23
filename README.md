@@ -1,4 +1,4 @@
-# FREEDOM Open City v3.4
+# FREEDOM Open City v3.5
 
 ## v3.3 변경 사항
 - 9대 거인 선택 목록과 유형별 고유 능력/쿨타임/범위/속도/피해 계수 추가
@@ -24,3 +24,10 @@ WASD 이동, 마우스 시점, 마우스 좌/우 클릭 와이어, Space 점프/
 - Mobile UI includes quick/heavy attacks and four skill buttons.
 - ODM ropes no longer time out after a short fixed duration; transient stretch no longer auto-releases the tether.
 - Camera banking is now tether-only, so A/D strafing on foot does not shake/roll the view.
+
+
+## v3.5 updates
+- Titan third-person camera moved closer and raised slightly above the titan's head.
+- Added procedural animation poses for titan light/heavy attacks and four skill slots.
+- Added a sword-swing animation for the human form.
+- Added subtle original muscle/ridge details to selected titan variants.
