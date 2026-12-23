@@ -1,4 +1,4 @@
-# FREEDOM Open City v3.5
+# FREEDOM Open City v3.6
 
 ## v3.3 변경 사항
 - 9대 거인 선택 목록과 유형별 고유 능력/쿨타임/범위/속도/피해 계수 추가
@@ -18,7 +18,7 @@ WASD 이동, 마우스 시점, 마우스 좌/우 클릭 와이어, Space 점프/
 이 버전은 브라우저 프로토타입입니다. 캐릭터 모델과 애니메이션은 독자적인 단순화 모델이며 원작의 시각 자료를 그대로 복제하지 않습니다. 실제 브라우저/Android 기기 플레이 테스트는 별도로 필요합니다.
 
 
-## v3.5 updates
+## v3.6 updates
 - Titan mode now switches to a third-person camera and uses an articulated titan avatar.
 - Titan combat: left click = quick attack, right click = heavy attack; keyboard 1–4 = four distinct skills.
 - Mobile UI includes quick/heavy attacks and four skill buttons.
@@ -26,8 +26,22 @@ WASD 이동, 마우스 시점, 마우스 좌/우 클릭 와이어, Space 점프/
 - Camera banking is now tether-only, so A/D strafing on foot does not shake/roll the view.
 
 
-### v3.5 visual update
+### v3.6 visual update
 - Titan third-person camera moved closer and slightly above the head.
 - Player titan avatar scale and ground offset corrected to align feet with the floor.
 - Added original hair silhouettes, facial glow variation and torso muscle definition.
 - Added distinct light/heavy/skill attack motion, human blade swing motion, and timed blue hardening arm overlays.
+
+
+## v3.6 titan abilities
+- Attack: 거인의 강타 / 돌진 격투 / 경질화(같은 키로 해제) / 진격의 포효
+- Colossal: 초고온 증기 / 거대 발구르기 / 증기 방출 / 초대형 폭발(변신 시에도 발동)
+- Armored: 장갑 돌진 / 경질화 돌격 / 철벽 방어 / 파괴의 박치기
+- Female: 연속 발차기 / 부분 경질화 / 유인 포효 / 격투 기술
+- Beast: 암석 투척 / 연속 투척 / 짐승의 포효 / 강력한 투척
+- Jaw: 초고속 돌진 / 강력한 물어뜯기 / 발톱 난무 / 벽타기(도약형 이동)
+- Cart: 고속 질주 / 기관총 포격(연속 발사체) / 전술 지원 / 장거리 행군
+- War Hammer: 거대 망치 / 경질화 창 / 경질화 가시 / 경질화 무기 생성
+- Founder: 거인의 통제(지원 거인 소환) / 좌표의 외침 / 유기 생물의 힘 / 시조의 힘
+- Player titan skeleton: hips and waist cloth are now parented to the torso pivot so the legs stay attached during movement and attacks.
+- Skill motions vary by titan type and skill category; projectile, shockwave, buff, summon and toggle effects are implemented as gameplay prototypes.
